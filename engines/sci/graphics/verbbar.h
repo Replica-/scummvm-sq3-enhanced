@@ -113,6 +113,33 @@ private:
 	reg_t ego() const;
 	Image iconFor(reg_t item, int maxW, int maxH) const;
 
+	// --- the sentences the room's scripts understand (their Said patterns) ---
+	struct Phrase {
+		Common::String verb, dobj, iobj; // first word of each part ('' = none)
+		Common::Array<uint16> dobjGroups; // every word group the direct object may be
+		Common::Array<uint16> iobjGroups;
+		uint16 verbGroup = 0;
+		int script = -1;
+		Common::String text() const;
+	};
+	void readRoomPhrases();
+	/** Doing-sentences (not look/smell/talk) the room understands about these words; all of them when empty. */
+	Common::Array<Common::String> actionsFor(const Common::Array<uint16> &groups, bool itemOnly) const;
+	Common::Array<uint16> groupsOf(const Common::String &word) const;
+	void act(const Common::Array<Common::String> &choices, const Common::String &fallback);
+	void openMenu(const Common::Array<Common::String> &choices);
+	void buildMenu();
+	void clickMenu(const Common::Point &hi);
+	Common::Array<Phrase> _phrases;
+	uint16 _phrasesRoom = 0xffff;
+
+	// the "Do what?" pop-up
+	bool _menuShown = false;
+	Common::Array<Common::String> _menuItems;
+	Common::Array<Common::Rect> _menuRows; // inside the menu image
+	Image _menuNow;
+	Common::Rect _menuHi;
+
 	// --- walking round obstacles ---
 	/** Plan a walk for Roger to the screen point; false when the game should just get the click. */
 	bool planWalk(const Common::Point &screenTarget);

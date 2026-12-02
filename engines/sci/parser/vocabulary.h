@@ -199,6 +199,16 @@ public:
 	 */
 	const char *getAnyWordFromGroup(int group);
 
+	/** Every word of the specified group (for the hi-res verb bar's sentences). */
+	void getWordsInGroup(int group, Common::Array<Common::String> &out) const {
+		for (WordMap::const_iterator i = _parserWords.begin(); i != _parserWords.end(); ++i)
+			for (ResultWordList::const_iterator j = i->_value.begin(); j != i->_value.end(); ++j)
+				if (j->_group == group) {
+					out.push_back(i->_key);
+					break;
+				}
+	}
+
 
 	/**
 	 * Looks up a single word in the words and suffixes list.
