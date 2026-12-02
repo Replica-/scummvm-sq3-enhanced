@@ -1,0 +1,171 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef NGI_SCENE_H
+#define NGI_SCENE_H
+
+#include "common/events.h"
+
+#include "common/ptr.h"
+#include "ngi/objects.h"
+#include "ngi/gfx.h"
+#include "ngi/guimanager.h"
+#include "ngi/interaction.h"
+
+namespace NGI {
+
+class MessageQueue;
+class GameProject;
+class BehaviorController;
+class MctlCompound;
+class PhysListener;
+class ZController;
+
+struct Exit {
+	PictureObject *destination = nullptr;
+	AniObject *arrow = nullptr;
+	PictureObject *pressed = nullptr;
+	Common::Point offset;
+	// CExit: state 0 hidden, 1 shown, 2 pressed, 3 rotating the arrow to newAngle (degrees, 0.4 per millisecond)
+	float angle = 0, newAngle = 0;
+	int state = 1, releaseTime = -1;
+	int movementId = 0;
+	bool intersect = false; // the arrow is drawn behind the destination picture when they overlap
+	void setState(int newState);
+	void setAngle(float degrees);
+	void rotateTo(const Common::String &where);
+	void updateRotation(uint32 elapsed);
+};
+
+class Scene : public Background {
+ public:
+	/** list items are owned */
+	Common::Array<AniObject *> _aniObjects;
+
+	// Includes non-owning references to roaming XML actors from other scenes.
+	Common::Array<AniObject *> _renderableAnis;
+	// Non-owning references to pictures of other scenes (XML ADDPIC, CScene roaming pictures).
+	Common::Array<PictureObject *> _roamingPictures;
+	PicAniInfoList _roamingObjects;
+	Common::Array<Entrance> _entrances;
+	Common::Array<Exit> _exits;
+	void initExits(Scene &common);
+	void setExitState(int pictureId, int state);
+	void rotateExit(int pictureId, const Common::String &where);
+	void resetExitIntersect(int pictureId, bool intersect);
+	void updateExitInput(Common::Point pos, Common::EventType type);
+	int16 _heroId = 0;
+	/** CScene::GetSceneDims (CScene+312): the SCENE attributes width and height, the screen size when missing (Android) */
+	Dims _dims;
+	Common::ScopedPtr<GuiManager> _guiManager;
+	/** XML PHYSICS (CScene+56): the Box2D world, drawn between the layers; not implemented yet (physics.h) */
+	Common::ScopedPtr<PhysListener> _physListener;
+	/** XML ZCONTROLLER (CScene+72) */
+	Common::ScopedPtr<ZController> _zController;
+	/** CScNNController::OnRender: what the logic of the scene draws between the layers (CScene::Render, controller slot 25) */
+	void (*_renderHook)(Scene &) = nullptr;
+	void (*_guiEventHandler)(Scene &, const Common::String &, const Common::String &) = nullptr;
+	void onGuiEvent(const Common::String &id, const Common::String &event);
+	Common::Array<MessageQueue *> _messageQueues;
+	// XML queue templates are cloned when run and can be shared between scenes.
+	Scene *_commonQueueScene = nullptr;
+	// PtrList _faObjectList; // not used
+	Common::ScopedPtr<Shadows> _shadows;
+	Common::ScopedPtr<SoundList> _soundList;
+	Common::ScopedPtr<BehaviorController> _behaviorController;
+	Common::ScopedPtr<MctlCompound> _motionController;
+	int16 _sceneId;
+	Common::String _sceneName;
+	int _field_BC;
+	Common::ScopedPtr<NGIArchive> _libHandle;
+
+  public:
+	Scene();
+	~Scene() override;
+
+	bool load(MfcArchive &file) override;
+
+	void initStaticANIObjects();
+	void init();
+	void render(bool clear = true);
+	void renderMiddleLayer();
+	/** CScene::RenderDbg (nothing in the original calls it): outlines, enabled with --debugflags=bounds */
+	void renderDebug();
+	void drawContent(int minPri, int maxPri, bool drawBG);
+	void updateScrolling();
+	void updateScrolling2();
+
+	/** Returns true if the scene may need redrawing. */
+	bool update(int counterdiff);
+
+	AniObject *getAniMan();
+	AniObject *findAniObjectById(int obj, int a3);
+	AniObject *getStaticANIObject1ByName(const Common::String &name, int a3);
+	MessageQueue *findMessageQueue(int messageId);
+	MessageQueue *getMessageQueueByName(const Common::String &name);
+
+	void removeAni(AniObject *obj);
+	/** takes ownership of the passed obj */
+	void addAni(AniObject *obj, bool addList2);
+
+	void setPictureObjectsFlag4();
+	PictureObject *findPictureObjectById(int objId, int flags);
+	PictureObject *getPictureObjectByName(const Common::String &name, int keyCode);
+	void removePicture(PictureObject *obj);
+	void preloadMovements(GameVar *var);
+
+	AniObject *findAniObjectAtPos(int x, int y);
+	PictureObject *findPictureObjectAtPos(int x, int y);
+	int getPictureObjectIdAtPos(int x, int y);
+
+	void initObjectCursors(const char *name);
+
+	void stopAllSounds();
+
+  private:
+	template<typename T>
+	void sortRenderables(Common::Array<T*> &list, uint startIndex = 0);
+};
+
+class SceneTag : public CObject {
+ public:
+	Common::String _tag;
+	/** owned, but cannot use ScopedPtr because this object must be copyable */
+	Scene *_scene;
+	int16 _sceneId;
+
+ public:
+	SceneTag();
+	~SceneTag() override;
+
+	bool load(MfcArchive &file) override;
+	void loadScene();
+	void loadSceneXML(const GameProject &project);
+};
+
+class SceneTagList : public Common::List<SceneTag>, public CObject {
+ public:
+	bool load(MfcArchive &file) override;
+};
+
+} // End of namespace NGI
+
+#endif /* NGI_SCENE_H */

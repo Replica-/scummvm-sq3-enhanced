@@ -1,0 +1,288 @@
+/* ScummVM - Graphic Adventure Engine
+ *
+ * ScummVM is the legal property of its developers, whose names
+ * are too numerous to list here. Please refer to the COPYRIGHT
+ * file distributed with this source distribution.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ */
+
+#ifndef NGI_MESSAGEQUEUE_H
+#define NGI_MESSAGEQUEUE_H
+
+#include "ngi/utils.h"
+#include "ngi/inventory.h"
+#include "ngi/gfx.h"
+#include "ngi/sound.h"
+#include "ngi/scene.h"
+
+namespace NGI {
+
+enum QueueFlags {
+	kInGlobalQueue = 2,
+	kBehaviorQueue = 8
+};
+
+/**
+ * Kinds of commands (Message::_cmd), in the numbering of the Windows engine.
+ *
+ * The Android build numbers its command types differently (CMessageQueue::Execute: SHOW is 1,
+ * HIDE 2, START_MOVEMENT 3, ...): the XML loader translates them. Names with an Android
+ * counterpart use its command names, the others are named after what their handler does.
+ */
+enum CommandKind {
+	kCmdNone = 0,
+	kCmdStartMovement = 1,        // Android START_MOVEMENT
+	kCmdSetAniQueue = 2,
+	kCmdSetSceneY = 3,
+	kCmdSetSceneX = 4,
+	kCmdShow = 5,                 // Android SHOW
+	kCmdHide = 6,                 // Android HIDE
+	kCmdScrollScene = 7,
+	kCmdStartAnimEx = 8,
+	kCmdUnused9 = 9,              // no-op in the original
+	kCmdShow2 = 10,
+	kCmdUnused11 = 11,            // no-op
+	kCmdUnused12 = 12,            // no-op
+	kCmdMessage = 17,             // Android MESSAGE, _messageNum selects the message
+	kCmdQueue = 18,               // Android QUEUE
+	kCmdMoveToStatic = 19,
+	kCmdStartSliding = 20,        // Android START_SLIDING
+	kCmdPlayIdle = 21,
+	kCmdSetStatic = 22,           // Android STATIC
+	kCmdShowFromScene = 27,
+	kCmdSetFlags = 34,            // Android SET_FLAGS
+	kCmdSound = 35,               // Android SOUND
+	kCmdStartWalkTo = 51,
+	kCmdDoSomeAnimation = 52,
+	kCmdDoSomeAnimation2 = 53,
+	kCmdObjectInteraction = 55,
+	kCmdAddInvItem = 56,          // Android ADD_INV_ITEM
+	kCmdRemoveInvItem = 57,       // Android REMOVE_INV_ITEM
+	kCmdSetCursor = 58,
+	kCmdDisableInput = 59,
+	kCmdEnableInput = 60,
+	kCmdUser = 63,                // Android USER
+	// Only produced by the XML loader, not present in the Windows engine
+	kCmdPause = 64,               // Android PAUSE
+	kCmdSetScene = 65,            // Android SETSC
+	kCmdSetLogic = 66
+};
+
+/**
+ * Messages of the kCmdMessage command (_messageNum) that the engine itself posts or handles,
+ * as opposed to the per-scene MSG_* ids of the id list (constants.h).
+ *
+ * Android has no numbers for them: input arrives through the On* handlers of the controllers,
+ * and the few named ones are strings handled by CFPController::OnMessage. Only kMsgResetDest
+ * has an original name (MSG_RESETDEST), the others are named after what they do.
+ */
+enum MessageKind {
+	kMsgAniMovementStarted = 23,  // posted by AniObject::startMovement / startSliding
+	kMsgAniMovementEnded = 24,    // posted by AniObject::stopMovement
+	kMsgSetAniCallback = 25,
+	kMsgClearPhaseMessage = 26,
+	kMsgSetAniZ = 28,
+	kMsgLButtonDown = 29,
+	kMsgLButtonUp = 30,
+	kMsgMouseMove = 31,
+	kMsgUpdate = 33,              // Windows: once per frame to all handlers; Android: scene handler only, _param is the elapsed ms (OnUpdate(dt))
+	kMsgKeyDown = 36,             // also keymapper actions, _param is the action or key
+	kMsgKeyUp = 37,
+	kMsgPreloadScene = 61,
+	kMsgSetScene = 62,
+	kMsgResetDest = 64,           // Android MSG_RESETDEST
+	kMsgInventory = 65,           // _auxParam selects slide (10) or item click (11)
+	kMsgRButtonDown = 107
+};
+
+class Message : public CObject {
+ public:
+	int _cmd;
+	int16 _parentId;
+	int _x;
+	int _y;
+	int _z;
+	int _sceneClickX;
+	int _sceneClickY;
+	int _invId;
+	int _wait;
+	int _param;
+	int _auxParam;
+	int _oneShot;
+	int _armed;
+
+ public:
+	Message();
+
+	Message(int16 parentId, int messageKind, int x, int y, int a6, int a7, int sceneClickX, int sceneClickY, int a10);
+};
+
+class Command : public Message {
+ public:
+	Common::String _messageName;
+	// Android: every attribute of the XML command (the original keeps them as named parameters).
+	Common::StringMap _args;
+	bool _mirror = false;
+	int _messageNum;
+	int _field_3C;
+	int _excFlags;
+	int _parId;
+
+	Command();
+	Command(Command *src);
+	Command(int16 parentId, int messageKind, int messageNum, int x, int y, int a7, int a8, int sceneClickX, int sceneClickY, int a11);
+	~Command() override {}
+
+	bool load(MfcArchive &file) override;
+
+	virtual Command *createClone();
+
+	bool handleMessage();
+	void sendMessage();
+	void postMessage();
+	void handle();
+
+	void firef34();
+	void setf3c(int val);
+};
+
+class ExCommand2 : public Command {
+ public:
+	PointList _points;
+
+	ExCommand2(int messageKind, int parentId, const PointList &points);
+	ExCommand2(ExCommand2 *src);
+
+	ExCommand2 *createClone() override;
+};
+
+class ObjstateCommand : public Command {
+ public:
+	Common::String _objCommandName;
+	int _value;
+
+ public:
+	ObjstateCommand();
+	ObjstateCommand(ObjstateCommand *src);
+
+	bool load(MfcArchive &file) override;
+
+	ObjstateCommand *createClone() override;
+};
+
+class MessageQueue : public CObject {
+  public:
+	int _id;
+	int _flags;
+	Common::String _title;
+	int16 _queueId;
+	CObject *_field_14;
+	int _counter;
+	int _field_38;
+	int _isFinished;
+	int _parId;
+	int _flag1;
+
+  private:
+	Common::List<Command *> _commands;
+	Common::ScopedPtr<Command> _pauseCommand;
+
+ public:
+	MessageQueue();
+	MessageQueue(int dataId);
+	MessageQueue(MessageQueue *src, int parId, int field_38);
+	~MessageQueue() override;
+
+	bool load(MfcArchive &file) override;
+
+	int getFlags() { return _flags; }
+	void setFlags(int flags) { _flags = flags; }
+
+	uint getCount() { return _commands.size(); }
+
+	void addCommandToFront(Command *ex);
+	void addCommandToEnd(Command *ex);
+	void addCommand(int pos, Command *ex);
+	Command *getCommandByIndex(uint idx);
+	void removeCommand(uint idx, bool doFree);
+
+	void mergeQueue(MessageQueue *mq);
+
+	void setObjectCopy(int key1, int key2);
+
+	/** `ani` will own `this` if `run` returns true */
+	bool run(AniObject *ani);
+	void update();
+	void next();
+	bool updateCmdPause(uint32 elapsed);
+	void finish();
+
+	void messageQueueCallback1(int par);
+
+	bool checkGlobalExCommandList1();
+	bool checkGlobalExCommandList2();
+
+	int calcDuration(AniObject *obj);
+	/** CMessageQueue::GetCommandNumByType: the index of the first command of this kind, -1 when there is none */
+	int getCommandNumByType(int kind);
+	void setObjectCopyForId(int objId, int oldCopyId, int newCopyId);
+
+	int activateExCommandsByKind(int kind);
+};
+
+class GlobalMessageQueueList : public Common::Array<MessageQueue *> {
+public:
+	MessageQueue *getMessageQueueById(int id);
+	void deleteQueueById(int id);
+	void removeQueueById(int id);
+	void disableQueueById(int id);
+	/** `msg` becomes owned by `this` */
+	void addMessageQueue(MessageQueue *msg);
+	void clear();
+
+	int compact();
+};
+
+struct MessageHandler {
+	int (*callback)(Command *cmd);
+	int16 id;
+	int16 padding6;
+	int index;
+	MessageHandler *nextItem;
+};
+
+bool removeMessageHandler(int16 id, int pos);
+void updateMessageHandlerIndex(MessageHandler *msg, int offset);
+void addMessageHandler(int (*callback)(Command *), int16 id);
+MessageHandler *getMessageHandlerById(int16 id);
+bool allocMessageHandler(MessageHandler *where, int16 id, int (*callback)(Command *), int index);
+int getMessageHandlersCount();
+bool addMessageHandlerByIndex(int (*callback)(Command *), int index, int16 id);
+bool insertMessageHandler(int (*callback)(Command *), int index, int16 id);
+void clearMessageHandlers();
+void processMessages();
+void updateGlobalMessageQueue(int id, int objid);
+void clearMessages();
+void clearGlobalMessageQueueList();
+void clearGlobalMessageQueueList1();
+
+bool runQueue(int queueId, int flags);
+bool runQueueByIdWithAni(AniObject *obj, int queueId, int flags);
+void postExCommand(int parentId, int keyCode, int x, int y, int f20, int f16);
+
+} // End of namespace NGI
+
+#endif /* NGI_MESSAGEQUEUE_H */
