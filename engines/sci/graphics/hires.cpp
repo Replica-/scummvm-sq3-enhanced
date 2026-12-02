@@ -712,6 +712,21 @@ void HiResSpriteDriver::runScript() {
 		else if (what.hasPrefix("text=")) text = Common::String(what.c_str() + 5);
 		Common::EventManager *em = g_system->getEventManager();
 		int mx, my;
+		if (what.hasPrefix("choose=")) {
+			// click the "Do what?" row with this text (a test of what the bar offers)
+			Common::Point hi;
+			if (g_verbBar && g_verbBar->menuRowAt(Common::String(what.c_str() + 7), hi)) {
+				Common::Event ev;
+				ev.mouse = hi;
+				ev.type = Common::EVENT_LBUTTONDOWN;
+				em->pushEvent(ev);
+				ev.type = Common::EVENT_LBUTTONUP;
+				em->pushEvent(ev);
+				debug(1, "HiRes: scripted choose '%s' at %u ms", what.c_str() + 7, now);
+			}
+			_nextKey++;
+			continue;
+		}
 		if ((what.hasPrefix("move=") || what.hasPrefix("click=") || what.hasPrefix("rclick=")) &&
 		    sscanf(strchr(what.c_str(), '=') + 1, "%d,%d", &mx, &my) == 2) {
 			// mouse in 4x screen coordinates: move there, and click (left or right)

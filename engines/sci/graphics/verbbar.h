@@ -32,6 +32,8 @@
 
 namespace Sci {
 
+class Script;
+
 /**
  * An SQ4-style icon bar for the SCI0 parser games, drawn by the 4x hi-res driver.
  *
@@ -84,6 +86,12 @@ public:
 	void setSuspended(bool s) { _suspended = s; }
 
 	/**
+	 * Test runs: where on the 4x screen the "Do what?" row with this text is (false, and the
+	 * rows logged, when the window isn't up or has no such row).
+	 */
+	bool menuRowAt(const Common::String &text, Common::Point &hi) const;
+
+	/**
 	 * True while a sentence from a verb click is going through the game's input line: the driver
 	 * holds back drawing so the line never shows, only the game's answer. Ends when the line closes
 	 * after the Enter (or after a second, whatever happens).
@@ -116,6 +124,7 @@ private:
 	// --- the sentences the room's scripts understand (their Said patterns) ---
 	struct Phrase {
 		Common::String verb, dobj, iobj; // first word of each part ('' = none)
+		Common::Array<uint16> verbGroups; // every word group the verb may be
 		Common::Array<uint16> dobjGroups; // every word group the direct object may be
 		Common::Array<uint16> iobjGroups;
 		uint16 verbGroup = 0;
@@ -123,8 +132,14 @@ private:
 		Common::String text() const;
 	};
 	void readRoomPhrases();
+	static void phrasesOf(Script *scr, Common::Array<Phrase> &out);
+public:
+	/** SCI_DUMP_PHRASES: every script's sentences to a TSV file (loads every script). */
+	static void dumpAllPhrases(const Common::String &path);
+private:
 	/** Doing-sentences (not look/smell/talk) the room understands about these words; all of them when empty. */
-	Common::Array<Common::String> actionsFor(const Common::Array<uint16> &groups, bool itemOnly) const;
+	Common::Array<Common::String> actionsFor(const Common::Array<uint16> &groups, bool itemOnly,
+	                                         const Common::String &word = Common::String()) const;
 	Common::Array<uint16> groupsOf(const Common::String &word) const;
 	void act(const Common::Array<Common::String> &choices, const Common::String &fallback);
 	void openMenu(const Common::Array<Common::String> &choices);

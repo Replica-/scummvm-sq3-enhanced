@@ -55,6 +55,9 @@ Common::String viewDumpDirFromEnvironment();
 /** True when SCI_DUMP_ALL_PICS is set: draw every picture once (for the hi-res pic dump) and quit. */
 bool dumpAllPicsFromEnvironment();
 
+/** SCI_DUMP_PHRASES: where to write every script's parser sentences (empty when not set). */
+Common::String phraseDumpPathFromEnvironment();
+
 } // End of namespace Sci
 
 #endif // SCI_GRAPHICS_VIEWDUMP_H

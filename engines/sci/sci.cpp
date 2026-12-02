@@ -69,6 +69,7 @@
 #include "sci/graphics/transitions.h"
 #include "sci/graphics/viewdump.h"
 #include "sci/graphics/hires.h"
+#include "sci/graphics/verbbar.h"
 #include "common/algorithm.h"
 
 #ifdef ENABLE_SCI32
@@ -404,6 +405,15 @@ Common::Error SciEngine::run() {
 			g_system->logMessage(LogMessageType::kInfo, message.c_str());
 		}
 		return Common::kNoError;
+	}
+
+	// SCI_DUMP_PHRASES=<file>: every script's parser sentences as a TSV, then quit.
+	{
+		const Common::String phrasesPath = phraseDumpPathFromEnvironment();
+		if (!phrasesPath.empty() && _vocabulary) {
+			VerbBar::dumpAllPhrases(phrasesPath);
+			return Common::kNoError;
+		}
 	}
 
 	// SCI_DUMP_ALL_PICS=1 (with SCI_HIRES_DIR and SCI_HIRES_DUMP_PICS set): draw every

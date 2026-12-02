@@ -495,7 +495,7 @@ void VerbBar::clickRoom(const Common::Point &low) {
 		// push, open ...); a choice when there are several or the thing isn't known
 		Common::Array<Common::String> choices;
 		if (!noun.empty() && noun != "self")
-			choices = actionsFor(groupsOf(noun), false);
+			choices = actionsFor(groupsOf(noun), false, noun);
 		if (choices.empty())
 			choices = actionsFor(Common::Array<uint16>(), false);
 		debug(1, "VerbBar: hand on '%s': %d choices", noun.c_str(), choices.size());
@@ -510,7 +510,7 @@ void VerbBar::clickRoom(const Common::Point &low) {
 		// what the room (and the game) understands with this item; narrowed to the clicked
 		// thing when that is part of a sentence too
 		const Common::Array<uint16> itemGroups = groupsOf(_currentNoun);
-		Common::Array<Common::String> withItem = actionsFor(itemGroups, true);
+		Common::Array<Common::String> withItem = actionsFor(itemGroups, true, _currentNoun);
 		Common::Array<Common::String> choices;
 		if (!noun.empty() && noun != "self") {
 			const Common::Array<uint16> ng = groupsOf(noun);
@@ -711,6 +711,25 @@ Common::Array<Common::Array<SaidTok> > saidSplit(const Common::Array<SaidTok> &t
 	return out;
 }
 
+static const char *const kCommonWords[] = {
+	"look", "get", "take", "put", "open", "close", "push", "pull", "press", "climb", "use", "give", "talk",
+	"wear", "remove", "turn", "on", "off", "in", "into", "out", "up", "down", "at", "with", "to", "enter",
+	"exit", "leave", "go", "sit", "stand", "eat", "drink", "buy", "sell", "insert", "throw", "drop", "read",
+	"search", "move", "jump", "kill", "shoot", "hit", "smell", "listen", "wait", "type", "play", "fix",
+	"repair", "start", "stop", "fly", "land", "launch", "board", "unlock", "lock", "cut", "fill", "empty", "install"
+};
+
+/** How common a word group's plainest word is (lower is more common; large when none is). */
+int commonRank(uint16 group) {
+	Common::Array<Common::String> words;
+	g_sci->getVocabulary()->getWordsInGroup(group, words);
+	for (int c = 0; c < ARRAYSIZE(kCommonWords); c++)
+		for (uint i = 0; i < words.size(); i++)
+			if (words[i] == kCommonWords[c])
+				return c;
+	return 1000;
+}
+
 /** The plainest word of a word group: a common verb or preposition when the group has one, else the shortest. */
 Common::String plainWord(uint16 group) {
 	static const char *const common[] = {
@@ -746,7 +765,22 @@ Common::String saidFirst(const Common::Array<SaidTok> &t, Common::Array<uint16> 
 					groups->push_back(alts[a][i].v);
 	}
 	Common::String s;
-	const Common::Array<SaidTok> &first = alts[0];
+	// the alternative that starts with the most common word ("climb" over "descend")
+	uint pick = 0;
+	int pickRank = 100000;
+	for (uint a = 0; a < alts.size(); a++) {
+		for (uint i = 0; i < alts[a].size(); i++) {
+			if (!alts[a][i].word)
+				continue;
+			const int r = commonRank(alts[a][i].v);
+			if (r < pickRank) {
+				pickRank = r;
+				pick = a;
+			}
+			break;
+		}
+	}
+	const Common::Array<SaidTok> &first = alts[pick];
 	for (uint i = 0; i < first.size(); i++) {
 		const SaidTok &k = first[i];
 		if (k.word) {
@@ -806,7 +840,48 @@ void VerbBar::readRoomPhrases() {
 	for (uint sn = 0; sn < segs.size(); sn++) {
 		if (!segs[sn] || segs[sn]->getType() != SEG_TYPE_SCRIPT)
 			continue;
-		Script *scr = (Script *)segs[sn];
+		phrasesOf((Script *)segs[sn], _phrases);
+	}
+	debug(1, "VerbBar: room %d understands %d sentences", _phrasesRoom, _phrases.size());
+	for (uint i = 0; i < _phrases.size(); i++)
+		debug(1, "VerbBar:   [%d] %s", _phrases[i].script, _phrases[i].text().c_str());
+}
+
+void VerbBar::dumpAllPhrases(const Common::String &path) {
+	// every script's sentences, with every word each part accepts (for checking a walkthrough
+	// against what the bar offers): script <tab> bar text <tab> verbs <tab> objects <tab> second objects
+	SegManager *segMan = g_sci->getEngineState()->_segMan;
+	Common::List<ResourceId> ids = g_sci->getResMan()->listResources(kResourceTypeScript);
+	Common::Array<Phrase> all;
+	for (Common::List<ResourceId>::const_iterator it = ids.begin(); it != ids.end(); ++it) {
+		const SegmentId seg = segMan->getScriptSegment(it->getNumber(), SCRIPT_GET_LOAD);
+		if (seg)
+			phrasesOf((Script *)segMan->getSegmentObj(seg), all);
+	}
+	auto words = [](const Common::Array<uint16> &groups) {
+		Common::String s;
+		for (uint g = 0; g < groups.size(); g++) {
+			Common::Array<Common::String> w;
+			g_sci->getVocabulary()->getWordsInGroup(groups[g], w);
+			for (uint k = 0; k < w.size(); k++)
+				s += (s.empty() ? "" : ",") + w[k];
+		}
+		return s;
+	};
+	Common::DumpFile f;
+	if (!f.open(Common::Path(path), true))
+		return;
+	for (uint i = 0; i < all.size(); i++) {
+		const Phrase &ph = all[i];
+		f.writeString(Common::String::format("%d\t%s\t%s\t%s\t%s\n", ph.script, ph.text().c_str(), words(ph.verbGroups).c_str(),
+		                                     words(ph.dobjGroups).c_str(), words(ph.iobjGroups).c_str()));
+	}
+	f.finalize();
+	debug(1, "VerbBar: wrote %d sentences from %d scripts to %s", all.size(), ids.size(), path.c_str());
+}
+
+void VerbBar::phrasesOf(Script *scr, Common::Array<Phrase> &out) {
+	{
 		const offsetLookupArrayType *arr = scr->getOffsetArray();
 		for (uint i = 0; i < arr->size(); i++) {
 			if ((*arr)[i].type != SCI_SCR_OFFSET_TYPE_SAID)
@@ -832,7 +907,7 @@ void VerbBar::readRoomPhrases() {
 			Phrase ph;
 			ph.script = scr->getScriptNumber();
 			uint16 vg = 0;
-			ph.verb = saidFirst(parts[0], nullptr, &vg);
+			ph.verb = saidFirst(parts[0], &ph.verbGroups, &vg);
 			ph.verbGroup = vg;
 			if (parts.size() > 1)
 				ph.dobj = saidFirst(parts[1], &ph.dobjGroups, nullptr);
@@ -840,12 +915,9 @@ void VerbBar::readRoomPhrases() {
 				ph.iobj = saidFirst(parts[2], &ph.iobjGroups, nullptr);
 			if (ph.verb.empty() && ph.dobj.empty())
 				continue;
-			_phrases.push_back(ph);
+			out.push_back(ph);
 		}
 	}
-	debug(1, "VerbBar: room %d understands %d sentences", _phrasesRoom, _phrases.size());
-	for (uint i = 0; i < _phrases.size(); i++)
-		debug(1, "VerbBar:   [%d] %s", _phrases[i].script, _phrases[i].text().c_str());
 }
 
 Common::Array<uint16> VerbBar::groupsOf(const Common::String &word) const {
@@ -860,7 +932,7 @@ Common::Array<uint16> VerbBar::groupsOf(const Common::String &word) const {
 	return out;
 }
 
-Common::Array<Common::String> VerbBar::actionsFor(const Common::Array<uint16> &groups, bool itemOnly) const {
+Common::Array<Common::String> VerbBar::actionsFor(const Common::Array<uint16> &groups, bool itemOnly, const Common::String &word) const {
 	// verbs that have their own icon (or aren't actions) stay out of the list
 	static const char *const notActions[] = { "look", "smell", "listen", "talk", "ask", "tell", "inventory", "save",
 		"restore", "restart", "quit", "pause", "help" };
@@ -904,7 +976,21 @@ Common::Array<Common::String> VerbBar::actionsFor(const Common::Array<uint16> &g
 		// the game's own global sentences (script 0) only matter for what Roger carries
 		if (ph.script == 0 && !itemOnly && groups.empty())
 			continue;
-		const Common::String t = ph.text();
+		// say the thing by the word the player knows it by (the item's or the clicked thing's
+		// name), where the pattern takes that word in place of its first alternative
+		Phrase said = ph;
+		if (!word.empty()) {
+			bool inD = false, inI = false;
+			for (uint g = 0; g < groups.size(); g++) {
+				inD |= Common::find(ph.dobjGroups.begin(), ph.dobjGroups.end(), groups[g]) != ph.dobjGroups.end();
+				inI |= Common::find(ph.iobjGroups.begin(), ph.iobjGroups.end(), groups[g]) != ph.iobjGroups.end();
+			}
+			if (inD)
+				said.dobj = word;
+			else if (inI)
+				said.iobj = word;
+		}
+		const Common::String t = said.text();
 		if (Common::find(out.begin(), out.end(), t) == out.end())
 			out.push_back(t);
 	}
@@ -960,6 +1046,22 @@ void VerbBar::buildMenu() {
 	}
 	const int x = (320 * kScale - m.w) / 2, y = MAX<int>(8, (200 * kScale - m.h) / 2);
 	_menuHi = Common::Rect(x, y, x + m.w, y + m.h);
+}
+
+bool VerbBar::menuRowAt(const Common::String &text, Common::Point &hi) const {
+	if (_menuShown) {
+		for (uint i = 0; i < _menuItems.size() && i < _menuRows.size(); i++)
+			if (_menuItems[i] == text) {
+				hi = Common::Point(_menuHi.left + _menuRows[i].left + _menuRows[i].width() / 2,
+				                   _menuHi.top + _menuRows[i].top + _menuRows[i].height() / 2);
+				return true;
+			}
+	}
+	Common::String rows;
+	for (uint i = 0; i < _menuItems.size(); i++)
+		rows += (rows.empty() ? "" : " | ") + _menuItems[i];
+	debug(1, "VerbBar: CHOOSE FAILED: no '%s' in the window (%s): %s", text.c_str(), _menuShown ? "shown" : "not shown", rows.c_str());
+	return false;
 }
 
 void VerbBar::clickMenu(const Common::Point &hi) {
