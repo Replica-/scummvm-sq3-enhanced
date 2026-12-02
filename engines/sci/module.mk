@@ -50,6 +50,8 @@ MODULE_OBJS := \
 	graphics/cursor.o \
 	graphics/fontkorean.o \
 	graphics/fontsjis.o \
+	graphics/hires.o \
+	graphics/verbbar.o \
 	graphics/macfont.o \
 	graphics/maciconbar.o \
 	graphics/menu.o \
@@ -65,6 +67,7 @@ MODULE_OBJS := \
 	graphics/text16.o \
 	graphics/transitions.o \
 	graphics/view.o \
+	graphics/viewdump.o \
 	graphics/drivers/cga.o \
 	graphics/drivers/cgabw.o \
 	graphics/drivers/common.o \

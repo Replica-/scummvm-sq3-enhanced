@@ -1,0 +1,590 @@
+{
+ "neg": "people, person, character, figure, text, letters, watermark, blurry, photo, photograph, 3d render, frame, border, smooth, simplified",
+ "denoise": 0.65,
+ "seed": 777,
+ "cfg": 5.0,
+ "steps": 30,
+ "loras": [
+  [
+   "pixel-art-xl.safetensors",
+   1.0
+  ]
+ ],
+ "jobs": [
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c0_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c0_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c0_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c0_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c0_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c0_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c0_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c0_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v36_l0_c0_t11.png",
+   "out": "work\\variants\\pxl065\\v36_l0_c0_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c1_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c1_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c1_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c1_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c1_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c1_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c1_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c1_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c2_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c2_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c2_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c2_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c2_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c2_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c2_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c2_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c3_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c3_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c3_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c3_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c3_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c3_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c3_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c3_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c4_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c4_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c4_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c4_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c4_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c4_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l0_c4_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l0_c4_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l1_c0_t00.png",
+   "out": "work\\variants\\pxl065\\v12_l1_c0_t00.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l1_c0_t10.png",
+   "out": "work\\variants\\pxl065\\v12_l1_c0_t10.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l1_c0_t01.png",
+   "out": "work\\variants\\pxl065\\v12_l1_c0_t01.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\v12_l1_c0_t11.png",
+   "out": "work\\variants\\pxl065\\v12_l1_c0_t11.png",
+   "prompt": "pixel art, interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, retro game background, crisp pixels",
+   "denoise": 0.65,
+   "seed": 780
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_00.png",
+   "out": "work\\sd13_v0\\loop_00_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_01.png",
+   "out": "work\\sd13_v0\\loop_00_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_02.png",
+   "out": "work\\sd13_v0\\loop_00_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_03.png",
+   "out": "work\\sd13_v0\\loop_00_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_04.png",
+   "out": "work\\sd13_v0\\loop_00_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_05.png",
+   "out": "work\\sd13_v0\\loop_00_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_06.png",
+   "out": "work\\sd13_v0\\loop_00_cel_06.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_00_cel_07.png",
+   "out": "work\\sd13_v0\\loop_00_cel_07.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing right, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_00.png",
+   "out": "work\\sd13_v0\\loop_01_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_01.png",
+   "out": "work\\sd13_v0\\loop_01_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_02.png",
+   "out": "work\\sd13_v0\\loop_01_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_03.png",
+   "out": "work\\sd13_v0\\loop_01_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_04.png",
+   "out": "work\\sd13_v0\\loop_01_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_05.png",
+   "out": "work\\sd13_v0\\loop_01_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_06.png",
+   "out": "work\\sd13_v0\\loop_01_cel_06.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_01_cel_07.png",
+   "out": "work\\sd13_v0\\loop_01_cel_07.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, side view facing left, walking",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_00.png",
+   "out": "work\\sd13_v0\\loop_02_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_01.png",
+   "out": "work\\sd13_v0\\loop_02_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_02.png",
+   "out": "work\\sd13_v0\\loop_02_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_03.png",
+   "out": "work\\sd13_v0\\loop_02_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_04.png",
+   "out": "work\\sd13_v0\\loop_02_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_02_cel_05.png",
+   "out": "work\\sd13_v0\\loop_02_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_00.png",
+   "out": "work\\sd13_v0\\loop_03_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_01.png",
+   "out": "work\\sd13_v0\\loop_03_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_02.png",
+   "out": "work\\sd13_v0\\loop_03_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_03.png",
+   "out": "work\\sd13_v0\\loop_03_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_04.png",
+   "out": "work\\sd13_v0\\loop_03_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_all\\loop_03_cel_05.png",
+   "out": "work\\sd13_v0\\loop_03_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, back view facing away, walking away",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_00.png",
+   "out": "work\\sd13_v11\\loop_00_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_01.png",
+   "out": "work\\sd13_v11\\loop_00_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_02.png",
+   "out": "work\\sd13_v11\\loop_00_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_03.png",
+   "out": "work\\sd13_v11\\loop_00_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_04.png",
+   "out": "work\\sd13_v11\\loop_00_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_05.png",
+   "out": "work\\sd13_v11\\loop_00_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_00_cel_06.png",
+   "out": "work\\sd13_v11\\loop_00_cel_06.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching low with knees bent and arms out, waking up and stretching",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_00.png",
+   "out": "work\\sd13_v11\\loop_01_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_01.png",
+   "out": "work\\sd13_v11\\loop_01_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_02.png",
+   "out": "work\\sd13_v11\\loop_01_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_03.png",
+   "out": "work\\sd13_v11\\loop_01_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_04.png",
+   "out": "work\\sd13_v11\\loop_01_cel_04.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_05.png",
+   "out": "work\\sd13_v11\\loop_01_cel_05.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_06.png",
+   "out": "work\\sd13_v11\\loop_01_cel_06.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_07.png",
+   "out": "work\\sd13_v11\\loop_01_cel_07.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_08.png",
+   "out": "work\\sd13_v11\\loop_01_cel_08.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_09.png",
+   "out": "work\\sd13_v11\\loop_01_cel_09.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_01_cel_10.png",
+   "out": "work\\sd13_v11\\loop_01_cel_10.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, crouching with knees bent and arms out, looking around",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_02_cel_00.png",
+   "out": "work\\sd13_v11\\loop_02_cel_00.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, getting up from a crouch",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_02_cel_01.png",
+   "out": "work\\sd13_v11\\loop_02_cel_01.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, getting up from a crouch",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_02_cel_02.png",
+   "out": "work\\sd13_v11\\loop_02_cel_02.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, getting up from a crouch",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  },
+  {
+   "image": "work\\sd_in_v11\\loop_02_cel_03.png",
+   "out": "work\\sd13_v11\\loop_02_cel_03.png",
+   "prompt": "pixel art, full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, retro adventure game character sprite, crisp pixels, isolated on a plain flat green background, front view, getting up from a crouch",
+   "neg": "blurry, jpeg artifacts, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+   "denoise": 0.6,
+   "seed": 4242
+  }
+ ]
+}

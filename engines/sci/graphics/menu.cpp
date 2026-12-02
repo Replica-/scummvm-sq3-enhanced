@@ -33,6 +33,7 @@
 #include "sci/graphics/animate.h"
 #include "sci/graphics/cursor.h"
 #include "sci/graphics/scifont.h"
+#include "sci/graphics/verbbar.h"
 #include "sci/graphics/text16.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/menu.h"
@@ -744,6 +745,8 @@ void GfxMenu::interactiveStart(bool pauseSound) {
 	_cursor->kernelShow();
 	if (pauseSound)
 		g_sci->_soundCmd->pauseAll(true);
+	if (g_verbBar)
+		g_verbBar->setSuspended(true); // the menu reads the mouse itself
 }
 
 void GfxMenu::interactiveEnd(bool pauseSound) {
@@ -751,6 +754,8 @@ void GfxMenu::interactiveEnd(bool pauseSound) {
 		g_sci->_soundCmd->pauseAll(false);
 	if (!_mouseOldState)
 		_cursor->kernelHide();
+	if (g_verbBar)
+		g_verbBar->setSuspended(false);
 }
 
 uint16 GfxMenu::mouseFindMenuSelection(Common::Point mousePosition) {

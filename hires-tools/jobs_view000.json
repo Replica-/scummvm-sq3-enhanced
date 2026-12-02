@@ -1,0 +1,149 @@
+{
+ "neg": "pixelated, pixel art, blocky, jpeg artifacts, blurry, extra limbs, extra fingers, deformed, text, watermark, frame, shadow on background, scenery, gradient background, photo, 3d render",
+ "denoise": 0.5,
+ "seed": 4242,
+ "cfg": 5.0,
+ "steps": 30,
+ "jobs": [
+  {
+   "image": "work/sd_in_all\\loop_00_cel_00.png",
+   "out": "work/sd_all_out\\loop_00_cel_00.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_01.png",
+   "out": "work/sd_all_out\\loop_00_cel_01.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_02.png",
+   "out": "work/sd_all_out\\loop_00_cel_02.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_03.png",
+   "out": "work/sd_all_out\\loop_00_cel_03.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_04.png",
+   "out": "work/sd_all_out\\loop_00_cel_04.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_05.png",
+   "out": "work/sd_all_out\\loop_00_cel_05.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_06.png",
+   "out": "work/sd_all_out\\loop_00_cel_06.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_00_cel_07.png",
+   "out": "work/sd_all_out\\loop_00_cel_07.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing right, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_00.png",
+   "out": "work/sd_all_out\\loop_01_cel_00.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_01.png",
+   "out": "work/sd_all_out\\loop_01_cel_01.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_02.png",
+   "out": "work/sd_all_out\\loop_01_cel_02.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_03.png",
+   "out": "work/sd_all_out\\loop_01_cel_03.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_04.png",
+   "out": "work/sd_all_out\\loop_01_cel_04.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_05.png",
+   "out": "work/sd_all_out\\loop_01_cel_05.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_06.png",
+   "out": "work/sd_all_out\\loop_01_cel_06.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_01_cel_07.png",
+   "out": "work/sd_all_out\\loop_01_cel_07.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, side view facing left, walking"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_00.png",
+   "out": "work/sd_all_out\\loop_02_cel_00.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_01.png",
+   "out": "work/sd_all_out\\loop_02_cel_01.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_02.png",
+   "out": "work/sd_all_out\\loop_02_cel_02.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_03.png",
+   "out": "work/sd_all_out\\loop_02_cel_03.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_04.png",
+   "out": "work/sd_all_out\\loop_02_cel_04.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_02_cel_05.png",
+   "out": "work/sd_all_out\\loop_02_cel_05.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, front view facing the viewer, walking towards the viewer"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_00.png",
+   "out": "work/sd_all_out\\loop_03_cel_00.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_01.png",
+   "out": "work/sd_all_out\\loop_03_cel_01.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_02.png",
+   "out": "work/sd_all_out\\loop_03_cel_02.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_03.png",
+   "out": "work/sd_all_out\\loop_03_cel_03.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_04.png",
+   "out": "work/sd_all_out\\loop_03_cel_04.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  },
+  {
+   "image": "work/sd_in_all\\loop_03_cel_05.png",
+   "out": "work/sd_all_out\\loop_03_cel_05.png",
+   "prompt": "full body character of a young man, space janitor, light grey jumpsuit with magenta sleeves, short brown hair, black boots, hand-painted 2D point-and-click adventure game character art, clean shapes, crisp outlines, soft cel shading, isolated on a plain flat green background, back view facing away from the viewer, walking away"
+  }
+ ]
+}

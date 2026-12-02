@@ -27,6 +27,7 @@
 #include "sci/graphics/remap.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/view.h"
+#include "sci/graphics/hires.h"
 
 #include "sci/graphics/scifx.h"
 
@@ -818,6 +819,19 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 	byte oldpalvalue = _screen->getCurPaletteMapValue();
 	doCustomViewPalette(_screen, _resourceId, loopNo, celNo);
 
+	// High-resolution replacement: remember which screen pixels this cel owns
+	uint16 hiresRecord = 0;
+	if (g_hiresSprites && !upscaledHires) {
+		Common::Rect screenRect(rect);
+		screenRect.translate(clipRectTranslated.left - clipRect.left, clipRectTranslated.top - clipRect.top);
+		hiresRecord = g_hiresSprites->beginCel(_resourceId, loopNo, celNo, screenRect, priority);
+		static uint16 lastMapping = 0;
+		if (_EGAmapping && EGAmappingNr != lastMapping) {
+			debug(1, "HiRes: view %d drawn with EGA palette %d", _resourceId, EGAmappingNr);
+			lastMapping = EGAmappingNr;
+		}
+	}
+
 	if (_EGAmapping) {
 		const SciSpan<const byte> EGAmapping = _EGAmapping.subspan(EGAmappingNr * SCI_VIEW_EGAMAPPING_SIZE, SCI_VIEW_EGAMAPPING_SIZE);
 		for (int y = 0; y < height; y++, bitmapData += celWidth) {
@@ -825,8 +839,11 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 				const byte color = EGAmapping[bitmapData[x]];
 				const int x2 = clipRectTranslated.left + x;
 				const int y2 = clipRectTranslated.top + y;
-				if (color != clearKey && priority >= _screen->getPriority(x2, y2))
+				if (color != clearKey && priority >= _screen->getPriority(x2, y2)) {
+					if (hiresRecord)
+						g_hiresSprites->claim(x2, y2, hiresRecord, color);
 					_screen->putPixel(x2, y2, drawMask, color, priority, 0);
+				}
 			}
 		}
 	} else if (upscaledHires) {
@@ -840,7 +857,10 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 					const int x2 = clipRectTranslated.left + x;
 					const int y2 = clipRectTranslated.top + y;
 					if (priority >= _screen->getPriority(x2, y2)) {
-						_screen->putPixel(x2, y2, drawMask, getMappedColor(color, scaleSignal, palette, x2, y2), priority, 0);
+						const byte mapped = getMappedColor(color, scaleSignal, palette, x2, y2);
+						if (hiresRecord)
+							g_hiresSprites->claim(x2, y2, hiresRecord, mapped);
+						_screen->putPixel(x2, y2, drawMask, mapped, priority, 0);
 					}
 				}
 			}

@@ -67,6 +67,29 @@ public:
 	void setActiveWindowHasEditText() { _portIdWithEditText = (int16)getPort()->id; }
 
 	int16 isFrontWindow(Window *wnd);
+	/** True while the game shows a window besides the picture window (a message, a dialog, the input line). */
+	bool hasOpenWindows() const {
+		for (PortList::const_iterator it = _windowList.begin(); it != _windowList.end(); ++it)
+			if ((*it)->isWindow() && *it != _picWind)
+				return true;
+		return false;
+	}
+	/**
+	 * What the open windows (besides the picture window) cover on screen: the window with its frame
+	 * and shadow. dims is relative to the window manager port (which starts below the status line).
+	 */
+	void openWindowRects(Common::Array<Common::Rect> &out) const {
+		for (PortList::const_iterator it = _windowList.begin(); it != _windowList.end(); ++it) {
+			if (!(*it)->isWindow() || *it == _picWind)
+				continue;
+			const Window *w = static_cast<const Window *>(*it);
+			Common::Rect r = w->dims;
+			r.translate(_wmgrPort->left, _wmgrPort->top);
+			r.right += 1; // the shadow
+			r.bottom += 1;
+			out.push_back(r);
+		}
+	}
 	void beginUpdate(Window *wnd);
 	void endUpdate(Window *wnd);
 	Window *addWindow(const Common::Rect &dims, const Common::Rect *restoreRect, const char *title, uint16 style, int16 priority, bool draw);

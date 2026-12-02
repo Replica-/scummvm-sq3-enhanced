@@ -47,6 +47,7 @@
 #include "sci/graphics/palette16.h"
 #include "sci/graphics/ports.h"
 #include "sci/graphics/view.h"
+#include "sci/graphics/viewdump.h"
 
 #include "sci/parser/vocabulary.h"
 
@@ -133,6 +134,7 @@ Console::Console(SciEngine *engine) : GUI::Debugger(),
 	registerCmd("set_palette",		WRAP_METHOD(Console, cmdSetPalette));
 	registerCmd("draw_pic",			WRAP_METHOD(Console, cmdDrawPic));
 	registerCmd("draw_cel",			WRAP_METHOD(Console, cmdDrawCel));
+	registerCmd("dump_views",		WRAP_METHOD(Console, cmdDumpViews));
 	registerCmd("undither",           WRAP_METHOD(Console, cmdUndither));
 	registerCmd("pic_visualize",		WRAP_METHOD(Console, cmdPicVisualize));
 	registerCmd("play_video",         WRAP_METHOD(Console, cmdPlayVideo));
@@ -2078,6 +2080,23 @@ bool Console::cmdDrawCel(int argc, const char **argv) {
 		view->draw(celRect, celRect, celRect, loopNo, celNo, 255, 0, false);
 		_engine->_gfxScreen->copyRectToScreen(celRect);
 	}
+	return true;
+}
+
+bool Console::cmdDumpViews(int argc, const char **argv) {
+	if (argc != 2) {
+		debugPrintf("Writes every view resource as PNGs (one per cel) plus view.json metadata\n");
+		debugPrintf("Usage: %s <output folder>\n", argv[0]);
+		return true;
+	}
+
+	if (!_engine->_gfxPalette16 || !_engine->_gfxScreen) {
+		debugPrintf("Only SCI0-SCI1.1 games are supported\n");
+		return true;
+	}
+
+	const ViewDumpStats stats = dumpAllViews(_engine->getResMan(), _engine->_gfxScreen, _engine->_gfxPalette16, argv[1]);
+	debugPrintf("%d views, %d cels written, %d failed\n", stats.views, stats.cels, stats.failed);
 	return true;
 }
 

@@ -34,6 +34,7 @@
 #include "sci/graphics/view.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/drivers/gfxdriver.h"
+#include "sci/graphics/hires.h"
 #include "sci/graphics/palette16.h"
 #include "sci/graphics/portrait.h"
 #include "sci/graphics/text16.h"
@@ -92,12 +93,21 @@ void GfxPaint16::drawPicture(GuiResourceId pictureId, bool mirroredFlag, bool ad
 	doCustomPicPalette(_screen, pictureId);
 
 	// do we add to a picture? if not -> clear screen with white
-	if (!addToFlag)
+	if (!addToFlag) {
 		clearScreen(_screen->getColorWhite());
+		if (g_hiresSprites)
+			g_hiresSprites->clearAll(); // a new room: no sprite is on screen any more
+	}
 
 	// Draw the picture
 	GfxPicture picture(_resMan, _coordAdjuster, _ports, _screen, _palette, pictureId, _EGAdrawingVisualize);
 	picture.draw(mirroredFlag, addToFlag, paletteId);
+
+	if (g_hiresSprites) {
+		Common::Rect picRect = _ports->_picWind->rect;
+		picRect.translate(_ports->_picWind->left, _ports->_picWind->top);
+		g_hiresSprites->pictureDrawn(pictureId, addToFlag, picRect);
+	}
 
 	// We make a call to SciPalette here, for increasing sys timestamp and also loading targetpalette, if palvary active
 	//  (SCI1.1 only)

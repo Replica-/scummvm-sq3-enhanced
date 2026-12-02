@@ -93,6 +93,9 @@ public:
 		return _fastCastEnabled;
 	}
 
+	/** The actors drawn by the last kAnimate, in draw order (for the hi-res verb bar's hit test). */
+	const AnimateList &lastCast() const { return _list; }
+
 	void disposeLastCast();
 	bool invoke(List *list, int argc, reg_t *argv);
 	void makeSortedList(List *list);

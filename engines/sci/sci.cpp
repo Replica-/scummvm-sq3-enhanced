@@ -67,6 +67,9 @@
 #include "sci/graphics/screen.h"
 #include "sci/graphics/text16.h"
 #include "sci/graphics/transitions.h"
+#include "sci/graphics/viewdump.h"
+#include "sci/graphics/hires.h"
+#include "common/algorithm.h"
 
 #ifdef ENABLE_SCI32
 #include "sci/graphics/controls32.h"
@@ -386,6 +389,37 @@ Common::Error SciEngine::run() {
 
 	// Initialize all graphics related subsystems
 	initGraphics();
+
+	// SCI_DUMP_VIEWS=<folder>: write every view out as PNGs and quit without
+	// running the game (used to export sprites for upscaling).
+	const Common::String viewDumpDir = viewDumpDirFromEnvironment();
+	if (!viewDumpDir.empty()) {
+		if (getSciVersion() >= SCI_VERSION_2) {
+			warning("SCI_DUMP_VIEWS only supports SCI0-SCI1.1 games");
+		} else {
+			const ViewDumpStats stats = dumpAllViews(_resMan, _gfxScreen, _gfxPalette16, viewDumpDir);
+			const Common::String message = Common::String::format(
+				"View dump: %d views, %d cels written, %d failed, to %s\n",
+				stats.views, stats.cels, stats.failed, viewDumpDir.c_str());
+			g_system->logMessage(LogMessageType::kInfo, message.c_str());
+		}
+		return Common::kNoError;
+	}
+
+	// SCI_DUMP_ALL_PICS=1 (with SCI_HIRES_DIR and SCI_HIRES_DUMP_PICS set): draw every
+	// picture once so the hi-res tracker writes pic_NNN.png and its priority map, then quit.
+	if (dumpAllPicsFromEnvironment() && _gfxPaint16 && g_hiresSprites) {
+		Common::List<ResourceId> pics = _resMan->listResources(kResourceTypePic);
+		Common::sort(pics.begin(), pics.end());
+		int count = 0;
+		for (Common::List<ResourceId>::const_iterator it = pics.begin(); it != pics.end(); ++it) {
+			_gfxPaint16->drawPicture(it->getNumber(), false, false, 0);
+			count++;
+		}
+		const Common::String message = Common::String::format("Picture dump: %d pictures\n", count);
+		g_system->logMessage(LogMessageType::kInfo, message.c_str());
+		return Common::kNoError;
+	}
 
 	// Sound must be initialized after graphics because SysEx transfers at the
 	// start of the game must pump the event loop to avoid making the OS think

@@ -35,6 +35,7 @@
 #include "sci/graphics/palette16.h"
 #include "sci/graphics/scifx.h"
 #include "sci/graphics/drivers/gfxdriver.h"
+#include "sci/graphics/hires.h"
 
 namespace Sci {
 
@@ -143,7 +144,15 @@ GfxScreen::GfxScreen(ResourceManager *resMan, Common::RenderMode renderMode) : _
 		}
 	}
 
-	_gfxDrv = SciGfxDriver::create(renderMode, _displayWidth, _displayHeight + extraHeight);
+	// SCI_HIRES_DIR: 4x full-colour output with replacement sprites (plain 320x200 games only)
+	g_hiresSprites = nullptr;
+	if (!_upscaledHires && extraHeight == 0 && _displayWidth == 320 && _displayHeight == 200 && getSciVersion() < SCI_VERSION_2)
+		g_hiresSprites = HiResSprites::createFromEnvironment();
+
+	if (g_hiresSprites)
+		_gfxDrv = createHiResSpriteDriver(g_hiresSprites, _displayWidth, _displayHeight);
+	else
+		_gfxDrv = SciGfxDriver::create(renderMode, _displayWidth, _displayHeight + extraHeight);
 	assert(_gfxDrv);
 
 	// Buffer for rendering a single two-byte character
@@ -157,6 +166,8 @@ GfxScreen::GfxScreen(ResourceManager *resMan, Common::RenderMode renderMode) : _
 	_priorityScreen = (byte *)calloc(_pixels, 1);
 	_controlScreen = (byte *)calloc(_pixels, 1);
 	_displayScreen = (byte *)calloc(_displayPixels, 1);
+	if (g_hiresSprites)
+		g_hiresSprites->attach(this, _width, _height);
 
 	// Create a Surface for _displayPixels so that we can draw to it from interfaces
 	// that only draw to Surfaces. Currently that's just Graphics::Font.
@@ -211,6 +222,8 @@ GfxScreen::~GfxScreen() {
 	delete[] _backupScreen;
 	delete[] _hiresGlyphBuffer;
 	delete _gfxDrv;
+	delete g_hiresSprites;
+	g_hiresSprites = nullptr;
 }
 
 void GfxScreen::displayRect(const Common::Rect &rect, int x, int y) {
@@ -230,6 +243,10 @@ void GfxScreen::clearForRestoreGame() {
 	memset(_displayScreen, 0, _displayPixels);
 	memset(&_ditheredPicColors, 0, sizeof(_ditheredPicColors));
 	_fontIsUpscaled = false;
+	if (g_hiresSprites) {
+		g_hiresSprites->clearAll();
+		g_hiresSprites->forgetPicture();
+	}
 	copyToScreen();
 }
 
@@ -534,6 +551,8 @@ int GfxScreen::bitsGetDataSize(Common::Rect rect, byte mask) {
 			if (_paletteMapScreen)
 				byteCount += rectHeight * rectWidth; // _paletteMapScreen (upscaled hires)
 		}
+		if (g_hiresSprites)
+			byteCount += g_hiresSprites->bitsDataSize(rect); // replaced-sprite ownership
 	}
 	if (mask & GFX_SCREEN_MASK_PRIORITY) {
 		byteCount += pixels; // _priorityScreen
@@ -553,6 +572,8 @@ void GfxScreen::bitsSave(Common::Rect rect, byte mask, byte *memoryPtr) {
 		bitsSaveDisplayScreen(rect, _displayScreen, memoryPtr);
 		if (_paletteMapScreen)
 			bitsSaveDisplayScreen(rect, _paletteMapScreen, memoryPtr);
+		if (g_hiresSprites)
+			g_hiresSprites->bitsSave(rect, memoryPtr);
 	}
 	if (mask & GFX_SCREEN_MASK_PRIORITY) {
 		bitsSaveScreen(rect, _priorityScreen, _width, memoryPtr);
@@ -614,6 +635,8 @@ void GfxScreen::bitsRestore(const byte *memoryPtr) {
 		bitsRestoreDisplayScreen(rect, memoryPtr, _displayScreen);
 		if (_paletteMapScreen)
 			bitsRestoreDisplayScreen(rect, memoryPtr, _paletteMapScreen);
+		if (g_hiresSprites)
+			g_hiresSprites->bitsRestore(rect, memoryPtr);
 	}
 	if (mask & GFX_SCREEN_MASK_PRIORITY) {
 		bitsRestoreScreen(rect, memoryPtr, _priorityScreen, _width);

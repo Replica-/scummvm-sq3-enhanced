@@ -34,6 +34,7 @@
 #include "sci/graphics/frameout.h"
 #endif
 #include "sci/graphics/screen.h"
+#include "sci/graphics/verbbar.h"
 
 namespace Sci {
 
@@ -250,6 +251,10 @@ SciEvent EventManager::getScummVMEvent() {
 		input.type = kSciEventQuit;
 		return input;
 	}
+
+	// The hi-res verb bar takes the clicks meant for it (and turns verb clicks into typed sentences)
+	if (g_verbBar && g_verbBar->filterEvent(ev, input.mousePos))
+		return noEvent;
 
 	int scummVMKeyFlags;
 

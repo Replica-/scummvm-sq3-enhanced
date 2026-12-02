@@ -1,0 +1,181 @@
+{
+ "neg": "people, person, character, figure, text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border",
+ "denoise": 0.5,
+ "seed": 777,
+ "cfg": 5.0,
+ "steps": 30,
+ "jobs": [
+  {
+   "image": "work/room2_in/bg.png",
+   "out": "work/room2_out/bg.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v12_l0_c0.png",
+   "out": "work/room2_out/v12_l0_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v36_l0_c0.png",
+   "out": "work/room2_out/v36_l0_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c0.png",
+   "out": "work/room2_out/v11_l0_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v12_l0_c1.png",
+   "out": "work/room2_out/v12_l0_c1.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v12_l0_c2.png",
+   "out": "work/room2_out/v12_l0_c2.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v12_l0_c3.png",
+   "out": "work/room2_out/v12_l0_c3.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v12_l0_c4.png",
+   "out": "work/room2_out/v12_l0_c4.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c1.png",
+   "out": "work/room2_out/v11_l0_c1.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c2.png",
+   "out": "work/room2_out/v11_l0_c2.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c3.png",
+   "out": "work/room2_out/v11_l0_c3.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c4.png",
+   "out": "work/room2_out/v11_l0_c4.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c5.png",
+   "out": "work/room2_out/v11_l0_c5.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l0_c6.png",
+   "out": "work/room2_out/v11_l0_c6.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c0.png",
+   "out": "work/room2_out/v11_l1_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c1.png",
+   "out": "work/room2_out/v11_l1_c1.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c2.png",
+   "out": "work/room2_out/v11_l1_c2.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c3.png",
+   "out": "work/room2_out/v11_l1_c3.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c4.png",
+   "out": "work/room2_out/v11_l1_c4.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c5.png",
+   "out": "work/room2_out/v11_l1_c5.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c6.png",
+   "out": "work/room2_out/v11_l1_c6.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c7.png",
+   "out": "work/room2_out/v11_l1_c7.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c8.png",
+   "out": "work/room2_out/v11_l1_c8.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c9.png",
+   "out": "work/room2_out/v11_l1_c9.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l1_c10.png",
+   "out": "work/room2_out/v11_l1_c10.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l2_c0.png",
+   "out": "work/room2_out/v11_l2_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l2_c1.png",
+   "out": "work/room2_out/v11_l2_c1.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l2_c2.png",
+   "out": "work/room2_out/v11_l2_c2.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v11_l2_c3.png",
+   "out": "work/room2_out/v11_l2_c3.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi, a small young man with brown hair in a light grey jumpsuit with magenta sleeves climbing out of the escape pod",
+   "neg": "text, letters, watermark, pixelated, pixel art, dithering, blurry, photo, photograph, 3d render, frame, border, extra limbs, deformed"
+  },
+  {
+   "image": "work/room2_in/v12_l1_c0.png",
+   "out": "work/room2_out/v12_l1_c0.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, 1990s Sierra VGA adventure art style, detailed, crisp, vibrant colours, sci-fi"
+  }
+ ]
+}

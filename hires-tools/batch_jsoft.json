@@ -1,0 +1,65 @@
+{
+ "neg": "people, person, character, text, letters, watermark, blurry, photo, 3d render, frame, border, flat colors, flat fill, posterized, colour banding, cel shading",
+ "denoise": 0.5,
+ "seed": 777,
+ "cfg": 5.0,
+ "steps": 30,
+ "jobs": [
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t00.png",
+   "out": "work\\variants\\jsoft050\\bg_t00.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.5,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t10.png",
+   "out": "work\\variants\\jsoft050\\bg_t10.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.5,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t01.png",
+   "out": "work\\variants\\jsoft050\\bg_t01.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.5,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t11.png",
+   "out": "work\\variants\\jsoft050\\bg_t11.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.5,
+   "seed": 780
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t00.png",
+   "out": "work\\variants\\jsoft060\\bg_t00.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.6,
+   "seed": 777
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t10.png",
+   "out": "work\\variants\\jsoft060\\bg_t10.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.6,
+   "seed": 778
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t01.png",
+   "out": "work\\variants\\jsoft060\\bg_t01.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.6,
+   "seed": 779
+  },
+  {
+   "image": "work\\room2_hd\\inputs\\bg_t11.png",
+   "out": "work\\variants\\jsoft060\\bg_t11.png",
+   "prompt": "interior of the junk hold of a derelict garbage freighter in space, heaps of rusty scrap metal and debris, a small crashed white and grey escape pod with a cyan glass window in the middle, a red cylindrical engine part on the left, blue machinery with two upright pipes in front, curved blue conduits on the right, blue metal walls with green and orange slime dripping, grey metal floor plates, hand-painted 2D point-and-click adventure game background, soft smooth gradient shading, glowing volumetric light cones from the ceiling lamps, ambient occlusion in the corners, soft shadows under objects, subtle colour variation on every surface, detailed, crisp outlines",
+   "denoise": 0.6,
+   "seed": 780
+  }
+ ]
+}
