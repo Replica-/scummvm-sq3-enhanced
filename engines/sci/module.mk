@@ -52,6 +52,7 @@ MODULE_OBJS := \
 	graphics/fontsjis.o \
 	graphics/hires.o \
 	graphics/verbbar.o \
+	graphics/videopipe.o \
 	graphics/macfont.o \
 	graphics/maciconbar.o \
 	graphics/menu.o \

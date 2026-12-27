@@ -22329,6 +22329,70 @@ static const uint16 sq3CourseAchievedPatch[] = {
 	PATCH_END
 };
 
+// In ScumSoft's offices every waste basket is a TrashBasket in the cast, and the
+//  first one in the cast that is not yet vaporized takes "zap": its Said claims
+//  the event whether or not Roger stands at that basket. That basket then runs
+//  its vaporize (and says "That didn't accomplish much"), so the basket Roger
+//  stands at, facing it, is only zapped when it happens to come first.
+//
+// We fix this by passing the event on: when egoIsHere says Roger is not at this
+//  basket, the event is unclaimed and the method returns, so the next basket gets
+//  it. egoHere is set from egoIsHere's result, and the "Mr. Garbage is not a toy"
+//  answer to zapping anything else is kept.
+//
+// Applies to: English PC (the verb bar's playthrough)
+// Responsible method: TrashBasket:handleEvent
+static const uint16 sq3TrashBasketZapSignature[] = {
+	0x39, 0x5e,                         // pushi perform
+	0x7a,                               // push2
+	0x72, SIG_ADDTOOFFSET(+2),          // lofsa egoIsHere
+	0x36,                               // push
+	0x67, 0x00,                         // pTos 00
+	0x54, 0x08,                         // self 08 [ self perform: egoIsHere ... ]
+	SIG_MAGICDWORD,
+	0x30, SIG_UINT16(0x0007),           // bnt 0007
+	0x38, SIG_UINT16(0x0148),           // pushi egoHere
+	0x78,                               // push1
+	0x78,                               // push1
+	0x54, 0x06,                         // self 06 [ self egoHere: 1 ]
+	0x38, SIG_UINT16(0x0150),           // pushi vaporize
+	0x76,                               // push0
+	0x54, 0x04,                         // self 04 [ self vaporize: ]
+	0x32, SIG_UINT16(0x0015),           // jmp 0015 [ end of method ]
+	0x78,                               // push1
+	0x72, SIG_ADDTOOFFSET(+2),          // lofsa 'blast/anyword'
+	0x36,                               // push
+	0x43, 0x25, 0x02,                   // callk Said 02
+	0x30, SIG_UINT16(0x000a),           // bnt 000a [ end of method ]
+	0x7a,                               // push2
+	0x38, SIG_UINT16(0x02be),           // pushi 702
+	0x39, 0x09,                         // pushi 09
+	0x47, 0xff, 0x00, 0x04,             // calle proc255_0 04 [ "Mr. Garbage is not a toy!" ]
+	SIG_END
+};
+
+static const uint16 sq3TrashBasketZapPatch[] = {
+	0x39, 0x5e,                         // pushi perform
+	0x78,                               // push1
+	0x72, PATCH_GETORIGINALUINT16(+4),  // lofsa egoIsHere (the same place: the same offset)
+	0x36,                               // push
+	0x54, 0x06,                         // self 06 [ self perform: egoIsHere ]
+	0x31, 0x09,                         // bnt 09 [ not at this basket ]
+	0x65, 0x42,                         // aTop egoHere [ acc: true ]
+	0x38, PATCH_UINT16(0x0150),         // pushi vaporize
+	0x76,                               // push0
+	0x54, 0x04,                         // self 04 [ self vaporize: ]
+	0x48,                               // ret
+	0x39, PATCH_SELECTOR8(claimed),     // pushi claimed
+	0x78,                               // push1
+	0x76,                               // push0
+	0x87, 0x01,                         // lap 01
+	0x4a, 0x06,                         // send 06 [ event claimed: 0 ]
+	0x48,                               // ret [ the next basket may take it ]
+	0x48,                               // ret [ unused: the "not a toy" test stays where Said D's bnt goes ]
+	PATCH_END
+};
+
 // Space Quest 3 has some strings hard coded in the scripts file
 // We need to patch them for the Hebrew translation
 
@@ -22356,12 +22420,38 @@ static const uint16 sq3HebrewStatusBarNamePatch[] = {
 	PATCH_END
 };
 
+// Dialog::doit in script 255 ignores mouse clicks for the first 60 ticks (a second) of a message box
+//  with no buttons, against dismissing it by accident; keys close it at once. With the verb bar the
+//  mouse is how the player plays, and the box seemed slow to close: count 6 ticks instead (enough to
+//  drop a click made before the box came up, e.g. the second half of a double click).
+// Applies to: Space Quest 3 (EGA)
+// Responsible method: Dialog:doit
+static const uint16 sq3DialogClickDelaySignature[] = {
+	0x63, 0x10,                         // pToa 10
+	0x18,                               // not
+	0x30, SIG_UINT16(0x000d),           // bnt 000d
+	SIG_MAGICDWORD,
+	0x35, 0x3c,                         // ldi 3c (60 ticks of clicks ignored)
+	0xa5, 0x03,                         // sat 03
+	0x76,                               // push0
+	0x43, 0x46, 0x00,                   // callk GetTime, 0
+	SIG_END
+};
+
+static const uint16 sq3DialogClickDelayPatch[] = {
+	PATCH_ADDTOOFFSET(+6),
+	0x35, 0x06,                         // ldi 06 (a tenth of a second: only clicks made before it came up)
+	PATCH_END
+};
+
 //         script, description,                                      signature                                      patch
 static const SciScriptPatcherEntry sq3Signatures[] = {
 	{ false,   0, "Hebrew: Replace name in status bar",    1, sq3HebrewStatusBarNameSignature,                     sq3HebrewStatusBarNamePatch },
 	{  true,  19, "Fix course achieved message",           1, sq3CourseAchievedSignature,                          sq3CourseAchievedPatch },
 	{  true, 117, "Fix end credits",                       1, sq3EndCreditsSignature,                              sq3EndCreditsPatch },
+	{  true, 255, "Message boxes take a click at once",     1, sq3DialogClickDelaySignature,                        sq3DialogClickDelayPatch },
 	{  true, 702, "Fix scumsoft announcements",            1, sq3AnnouncementsSignature,                           sq3AnnouncementsPatch },
+	{  true, 702, "Zap the basket Roger is at",            1, sq3TrashBasketZapSignature,                          sq3TrashBasketZapPatch },
 	{  true, 777, "disable speed test",                    1, sci0EarlySpeedTestSignature,                         sci0EarlySpeedTestPatch },
 	{  true, 777, "disable speed test",                    1, sci01SpeedTestGlobalSignature,                       sci01SpeedTestGlobalPatch },
 	{ false, 996, "Hebrew: Replace 'Enter input' prompt",  1, sq3HebrewEnterInputSignature,                        sq3HebrewEnterInputPatch },

@@ -1,0 +1,5 @@
+# Room 70 (boulders above the lava, picture 70): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 40 air
+0 155 320 200 lava
+0 35 320 180 rock

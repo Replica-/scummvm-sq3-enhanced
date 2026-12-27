@@ -1,0 +1,5 @@
+# Room 41 (Ortega desert, landing spot, picture 41): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 50 320 72 mountain
+0 10 320 62 sky
+0 70 320 200 sand

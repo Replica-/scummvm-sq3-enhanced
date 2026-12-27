@@ -1,0 +1,13 @@
+# Room 3 (the junk bay with the Acme rocket and the Jupiter 2, picture 3): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+152 10 260 100 acme
+205 18 320 110 jupiter
+15 78 115 150 fighter
+0 32 45 100 fighter
+49 137 105 172 box
+180 98 245 148 junk
+0 10 320 30 wall
+0 28 170 75 junk
+0 60 320 160 floor
+22 156 54 184 ladder,hole @37,172
+0 150 320 200 debris

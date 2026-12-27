@@ -1,0 +1,6 @@
+# Room 120 (the Nukem Dukem arena): the fight is worked by keys; a hand click on a robot presses one
+# keyactor OBJ KEY: a hand click on that actor presses KEY (J punches, M blocks)
+keyactor badGuy j
+keyactor ego m
+# the fight console: the arrows move (left/right walk, up/down raise and lower the guard), stop in the middle, J punches, M blocks
+pad place:bottomright size:0.7 title:NUKEM_DUKEM_ROBOT Up=key:up Left=key:left Stop=key:stop Right=key:right Down=key:down Punch=key:j Block=key:m

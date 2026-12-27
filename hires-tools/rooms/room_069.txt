@@ -1,0 +1,13 @@
+# Room 69 (the research station in the rocks, picture 69): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+112 113 136 130 antenna
+243 100 254 150 anemometer,pole @245,144
+90 113 160 152 station
+76 133 94 172 scope @66,159
+220 148 250 164 thermal,box @250,160
+0 10 320 40 air
+0 38 160 62 volcano
+0 160 320 200 lava
+0 40 320 175 rock
+# the path back up to the crevice (room 66): up the ramp at the left, then north
+20 80 110 104 rock @81,94 go=north

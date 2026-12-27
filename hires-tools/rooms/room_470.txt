@@ -1,0 +1,17 @@
+# Room 470 (World O' Wonders, Fester's shop counter, picture 470): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 68 88 skull
+88 50 113 81 jar
+66 40 256 158 shelf
+0 55 64 145 window
+274 80 320 158 rack
+278 45 320 78 flag
+0 188 320 200 say:exit
+55 176 210 200 gem
+30 155 320 200 counter
+0 10 320 35 ceiling
+0 10 320 160 wall
+# what Fester holds up is his hand actor; its loop is the thing
+actor lHand 1 orat,buy
+actor lHand 2:1 hat,buy
+actor lHand 2:0 underwear,buy

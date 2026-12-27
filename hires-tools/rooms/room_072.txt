@@ -1,0 +1,11 @@
+# Room 72 (the force field generator on the rim, picture 72): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+100 10 125 40 ray
+25 10 285 65 device
+45 55 90 120 device
+210 60 285 140 device
+0 10 320 25 air
+0 25 320 140 rim
+0 120 320 200 rock
+# the gap in the rim over the pad that leads on to the platform (room 74)
+226 50 260 141 rim @242,142 go=north

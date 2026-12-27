@@ -1,0 +1,6 @@
+# Room 44 (Ortega desert with a signpost, picture 44): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+70 139 93 166 sign
+0 52 320 76 mountain
+0 10 320 62 sky
+0 72 320 200 sand

@@ -29,6 +29,7 @@
 #include "sci/engine/features.h"
 #include "sci/engine/state.h"
 #include "sci/graphics/cache.h"
+#include "sci/graphics/hires.h"
 #include "sci/graphics/coordadjuster.h"
 #include "sci/graphics/macfont.h"
 #include "sci/graphics/ports.h"
@@ -36,6 +37,7 @@
 #include "sci/graphics/scifont.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/text16.h"
+#include "sci/graphics/verbbar.h"
 
 namespace Sci {
 
@@ -573,6 +575,8 @@ void GfxText16::Box(const char *text, uint16 languageSplitter, bool show, const 
 	int16 previousPenColor = _ports->_curPort->penClr;
 	bool doubleByteMode = false;
 	const char *curTextPos = text;
+	if (g_verbBar)
+		g_verbBar->gameText(text); // "Get closer" after a verb-bar action: it walks nearer and tries again
 	const char *curTextLine = text;
 
 	if (fontId != -1)
@@ -678,6 +682,13 @@ void GfxText16::Box(const char *text, uint16 languageSplitter, bool show, const 
 
 		hline += textHeight;
 		curTextLine = curTextPos;
+	}
+	// the hi-res driver re-flows the whole box text in a clear font, across the box
+	if (!g_sci->isLanguageRTL() && !doubleByteMode && !_ports->_curPort->greyedOutput && hline > 0) {
+		const Port *p = _ports->_curPort;
+		Common::Rect screenRect(rect.left, rect.top, rect.right, MIN<int16>(rect.bottom, rect.top + hline));
+		screenRect.translate(p->left, p->top);
+		hiResTextBlock(screenRect, text, alignment, p->penClr, p->fontHeight);
 	}
 	SetFont(previousFontId);
 	_ports->penColor(previousPenColor);

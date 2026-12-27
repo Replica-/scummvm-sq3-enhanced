@@ -1,0 +1,13 @@
+# Room 6 (inside the wreck crawlway, picture 6): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+145 83 205 97 cord
+97 111 125 125 cord @70,157
+# the sparking wires hang by it: the good piece is taken from the same spot
+62 98 92 130 wire,wires @70,157
+130 95 195 120 vent
+205 95 224 122 pipe
+54 127 125 136 pipe
+139 136 181 152 panel
+25 80 295 87 ceiling
+30 150 298 158 floor
+15 80 312 158 wall

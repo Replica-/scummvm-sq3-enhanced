@@ -1,0 +1,14 @@
+# Room 75 (on top of the Ortega generator, by the hole, picture 75): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+165 108 200 133 ladder @171,113
+165 108 200 133 say:climb_down_ladder @171,113 !
+195 128 240 160 ladder @171,113
+195 128 240 160 say:climb_down_ladder @171,113 !
+235 155 275 182 ladder @171,113
+235 155 275 182 say:climb_down_ladder @171,113 !
+270 175 305 200 ladder @171,113
+270 175 305 200 say:climb_down_ladder @171,113 !
+40 62 172 92 hole
+0 60 320 200 reactor
+0 30 320 62 lava
+0 10 320 30 sky

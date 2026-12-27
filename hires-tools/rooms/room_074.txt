@@ -1,0 +1,11 @@
+# Room 74 (inside the Ortega generator, by the ladder, picture 74): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+146 10 160 118 ladder @154,121
+195 18 320 132 generator
+50 97 132 158 pedestal
+156 132 266 165 pedestal
+95 160 320 178 rail
+108 174 132 200 step
+# the stairs down to the generator's base: walking onto them (control colour 2) takes him down
+108 176 132 200 say: @121,191
+0 10 320 118 wall

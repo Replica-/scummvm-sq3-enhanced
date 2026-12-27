@@ -1,0 +1,4 @@
+# Room 420 (the elevator shaft from below, picture 420): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+142 154 187 174 elevator
+100 10 225 185 shaft

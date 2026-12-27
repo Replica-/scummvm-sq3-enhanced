@@ -1,0 +1,10 @@
+# Room 43 (World o' Wonders shack between the mog's feet, picture 43): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+206 117 236 135 box
+155 103 200 132 door,doorway @158,125 go=north
+84 19 224 70 sign
+0 85 85 158 foot
+242 72 320 138 foot
+0 10 65 90 leg
+208 10 280 80 leg
+65 19 270 150 house

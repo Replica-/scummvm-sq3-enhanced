@@ -1,0 +1,13 @@
+# Room 9 (the conveyer tower beside the catwalks, picture 9): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+237 108 284 200 conveyer
+282 150 320 165 conveyer
+17 10 34 143 pipe
+292 10 307 143 pipe
+0 58 320 90 rail
+0 130 320 138 rail
+# the grabber's claw hangs under the cab on the rail: the hand on it drops (or opens) the claw
+0 90 320 130 claw,button !
+0 10 320 200 wall
+# the grabber's controls in the top left corner while he rides it: the arrows run it along the rail, Stop stops it, Grab works the claw (stopped first)
+pad when:view=22,23,26,260,261 title:GRABBER_CONTROL Left=key:left Stop=key:stop Right=key:right Grab=say:push_button

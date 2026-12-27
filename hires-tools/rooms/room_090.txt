@@ -1,0 +1,11 @@
+# Room 90 (the ScumSoft janitor's closet, picture 90): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+117 52 123 132 line ego=65,123
+85 40 235 150 closet,coveralls,pocket ego=65,123
+# the hallway is a treadmill (he walks on the spot while the corridor goes by): no walk planning
+plain
+# a walk click on a side wall: walk on and step through the next door there (doors open by themselves)
+door wHallDoor 0 3 left 40 40 137 196 unless scanner
+door eHallDoor 2 4 right 187 40 280 196 unless scanner
+# an item used on the right wall: walk on to the locked door (the one the scanner stands by), turn to it, use it there
+lockeddoor eHallDoor 2 4 right 187 40 280 196 scanner door

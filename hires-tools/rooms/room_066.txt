@@ -1,0 +1,9 @@
+# Room 66 (rock plateau across the lava from the far rocks, picture 66): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 22 air
+0 20 320 52 volcano
+0 58 320 82 chasm
+18 80 320 200 rock
+0 50 320 200 lava
+# the crevice where the unstable rock was (the pole vault)
+125 138 205 178 chasm

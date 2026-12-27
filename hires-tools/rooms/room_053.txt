@@ -1,0 +1,5 @@
+# Room 53 (open dunes of the sand snake, picture 53): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 50 cloud
+0 148 320 200 rock
+0 48 320 152 dune

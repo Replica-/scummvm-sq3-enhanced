@@ -1,0 +1,15 @@
+# Room 8 (the Aluminum Mallard and the escape pod in the junk, picture 8): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+49 79 69 96 hole
+25 74 83 115 pod
+105 117 153 145 window
+230 102 288 128 motor
+150 92 205 108 door,hatch @185,100
+95 82 288 148 mallard
+265 70 320 105 lego
+285 120 303 152 lego
+237 22 263 62 neck
+197 10 312 75 robot
+0 10 200 80 junk
+0 80 320 178 floor
+0 172 320 200 tube

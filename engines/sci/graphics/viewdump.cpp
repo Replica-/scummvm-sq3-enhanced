@@ -51,6 +51,11 @@ Common::String phraseDumpPathFromEnvironment() {
 	return p ? Common::String(p) : Common::String();
 }
 
+Common::String textDumpPathFromEnvironment() {
+	const char *p = getenv("SCI_DUMP_TEXTS");
+	return p ? Common::String(p) : Common::String();
+}
+
 bool dumpAllPicsFromEnvironment() {
 	return getenv("SCI_DUMP_ALL_PICS") != nullptr;
 }

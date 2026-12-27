@@ -1,0 +1,9 @@
+# Room 49 (Ortega desert, the Aluminum Mallard landed among rocks, picture 49): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+35 50 255 160 ship @158,162 go=north
+255 27 310 88 rock
+245 125 320 176 rock
+0 65 60 160 rock
+15 130 95 186 rock
+0 10 320 55 sky
+0 55 320 200 sand

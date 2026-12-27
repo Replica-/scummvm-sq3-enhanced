@@ -1,0 +1,8 @@
+# Room 67 (rocks with the ship in the distance, picture 67): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+135 54 175 72 ship
+0 10 320 18 air
+0 15 320 50 volcano
+0 125 160 180 chasm
+160 118 320 172 chasm
+0 58 320 200 rock

@@ -1,0 +1,6 @@
+# Room 47 (Ortega desert dunes, picture 47): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 70 320 88 mountain
+0 74 320 140 dune
+0 10 320 78 sky
+0 115 320 200 sand

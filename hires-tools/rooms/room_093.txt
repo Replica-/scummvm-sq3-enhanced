@@ -1,0 +1,4 @@
+# Room 93 (Elmo's cubicle): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+# the keycard on the desk: "get key" wants him in front of the desk (275,89 - 300,104 in the picture)
+278 96 292 106 keycard,card @287,112

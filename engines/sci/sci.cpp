@@ -416,6 +416,35 @@ Common::Error SciEngine::run() {
 		}
 	}
 
+	// SCI_DUMP_TEXTS=<file>: every text resource's strings, "NNN.K<TAB>text" per line, then quit.
+	const Common::String textsPath = textDumpPathFromEnvironment();
+	if (!textsPath.empty()) {
+		Common::DumpFile out;
+		if (out.open(Common::Path(textsPath), true)) {
+			Common::List<ResourceId> texts = _resMan->listResources(kResourceTypeText);
+			Common::sort(texts.begin(), texts.end());
+			for (Common::List<ResourceId>::const_iterator it = texts.begin(); it != texts.end(); ++it) {
+				Resource *res = _resMan->findResource(*it, false);
+				if (!res)
+					continue;
+				int k = 0;
+				uint pos = 0;
+				while (pos < res->size()) {
+					Common::String str;
+					while (pos < res->size() && res->getUint8At(pos))
+						str += (char)res->getUint8At(pos++);
+					pos++;
+					for (uint i = 0; i < str.size(); i++)
+						if (str[i] == '\n' || str[i] == '\r' || str[i] == '\t')
+							str.setChar(' ', i);
+					out.writeString(Common::String::format("%d.%d\t%s\n", it->getNumber(), k++, str.c_str()));
+				}
+			}
+			out.close();
+		}
+		return Common::kNoError;
+	}
+
 	// SCI_DUMP_ALL_PICS=1 (with SCI_HIRES_DIR and SCI_HIRES_DUMP_PICS set): draw every
 	// picture once so the hi-res tracker writes pic_NNN.png and its priority map, then quit.
 	if (dumpAllPicsFromEnvironment() && _gfxPaint16 && g_hiresSprites) {

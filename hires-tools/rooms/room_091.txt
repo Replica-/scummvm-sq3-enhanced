@@ -1,0 +1,11 @@
+# Room 91 (the ScumSoft office cubicles, water cooler, picture 91): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+195 135 208 148 calendar
+271 136 285 161 water
+155 46 171 70 bush
+174 111 193 129 bush
+190 100 215 130 file
+9 162 36 200 file
+137 122 170 140 desk
+200 150 233 160 desk
+0 10 320 200 wall

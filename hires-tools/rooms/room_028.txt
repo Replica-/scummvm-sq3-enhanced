@@ -1,0 +1,10 @@
+# Room 28 (Monolith Burger from outside, left half, picture 28): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 66 105 85 menu
+0 86 125 125 counter
+153 66 180 104 door @186,100
+0 128 210 182 table
+60 100 205 150 floor
+236 52 302 95 ship @186,100
+0 52 240 165 window
+0 10 240 200 wall

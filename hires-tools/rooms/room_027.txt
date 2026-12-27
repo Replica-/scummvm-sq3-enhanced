@@ -1,0 +1,3 @@
+# Room 27 (Monolith Burger in space, establishing shot, picture 27): nothing here the parser names (only "enterprise", not in the picture).
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+

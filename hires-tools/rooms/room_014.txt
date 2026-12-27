@@ -1,0 +1,13 @@
+# Room 14 (inside the Aluminum Mallard, picture 14): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+283 174 294 183 button
+250 155 320 200 console
+215 128 275 172 console
+264 55 320 140 computer
+116 57 205 131 cockpit
+0 100 106 185 seat
+117 160 207 200 tile
+57 145 250 200 floor
+82 10 238 47 ceiling
+0 10 90 120 wall
+230 10 320 130 wall

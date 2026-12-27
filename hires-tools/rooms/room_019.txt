@@ -1,0 +1,5 @@
+# Room 19 (the Mallard's navigation screen, worked by the keyboard): each button presses its key.
+# left top right bottom key:X  (screen pixels, 320x200; any verb's click presses the key)
+7 13 58 28 key:1
+60 13 111 28 key:2
+113 13 164 28 key:3

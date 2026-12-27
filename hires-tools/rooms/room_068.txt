@@ -1,0 +1,9 @@
+# Room 68 (chasms near a rock arch, picture 68): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 250 18 air
+0 15 250 52 volcano
+250 10 320 56 rock
+95 80 190 200 chasm
+0 138 95 200 chasm
+205 140 320 200 rock
+0 58 320 200 rock

@@ -1,0 +1,14 @@
+# Room 11 (the big machine by the catwalks, picture 11): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+70 10 231 168 machine
+22 10 34 143 pipe
+235 10 245 115 pipe
+270 10 294 134 pipe
+0 120 75 140 rail
+70 132 270 140 rail
+225 112 272 135 rail
+# the grabber's claw hangs under the cab on the front rail: the hand on it drops (or opens) the claw
+0 112 320 150 claw,button !
+0 10 320 200 wall
+# the grabber's controls in the top left corner while he rides it: the arrows run it along the rail, Stop stops it, Grab works the claw (stopped first)
+pad when:view=22,23,26,260,261 title:GRABBER_CONTROL Left=key:left Stop=key:stop Right=key:right Grab=say:push_button

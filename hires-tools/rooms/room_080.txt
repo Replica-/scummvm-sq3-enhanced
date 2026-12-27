@@ -1,0 +1,12 @@
+# Room 80 (the Mallard landed in the Phleebhut forest, picture 80): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+60 52 285 166 ship
+15 110 60 132 rock
+136 40 182 53 rock
+0 10 62 125 tree
+55 100 92 200 tree
+100 10 175 55 tree
+255 10 320 70 tree
+245 160 285 200 tree
+0 10 320 45 sky
+0 45 320 200 ground

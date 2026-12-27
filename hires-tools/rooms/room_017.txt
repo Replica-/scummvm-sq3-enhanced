@@ -1,0 +1,11 @@
+# Room 17 (the Aluminum Mallard's computer, worked by the keyboard): each menu box presses its key.
+# left top right bottom key:X  (screen pixels, 320x200; any verb's click presses the key)
+26 33 86 48 key:1
+26 51 86 66 key:2
+99 33 157 48 key:3
+99 51 157 66 key:4
+160 33 218 48 key:5
+160 51 218 66 key:6
+231 33 291 48 key:7
+231 51 291 66 key:8
+96 76 221 84 key:f6

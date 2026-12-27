@@ -1,0 +1,12 @@
+# Room 25 (Monolith Burger counter close-up, picture 25): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+104 58 210 100 eye
+115 98 195 124 lip
+127 12 172 56 hat
+125 138 188 184 suit
+70 12 245 186 clerk
+0 10 320 40 ceiling
+# the hand on the clerk orders (the menu board, room 280)
+70 12 245 186 say:order
+# the bar along the bottom: F6 leaves the counter
+60 188 260 200 key:f6

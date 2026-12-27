@@ -19,6 +19,7 @@
  *
  */
 
+#include "common/system.h"
 #include "common/util.h"
 #include "common/stack.h"
 #include "graphics/primitives.h"
@@ -41,8 +42,24 @@
 #include "sci/graphics/screen.h"
 #include "sci/graphics/transitions.h"
 #include "sci/graphics/animate.h"
+#include "sci/graphics/hires.h"
 
 namespace Sci {
+
+namespace {
+/** For the hi-res driver: marks the cels of a cast member that can walk (an Actor has xStep) while they are drawn. */
+class ActorDraw {
+public:
+	ActorDraw(SegManager *segMan, reg_t object) {
+		if (g_hiresSprites)
+			g_hiresSprites->drawingActor = lookupSelector(segMan, object, SELECTOR(xStep), nullptr, nullptr) == kSelectorVariable;
+	}
+	~ActorDraw() {
+		if (g_hiresSprites)
+			g_hiresSprites->drawingActor = false;
+	}
+};
+} // End of anonymous namespace
 
 GfxAnimate::GfxAnimate(EngineState *state, ScriptPatcher *scriptPatcher, GfxCache *cache, GfxCompare *compare, GfxPorts *ports, GfxPaint16 *paint16, GfxScreen *screen, GfxPalette *palette, GfxCursor *cursor, GfxTransitions *transitions)
 	: _s(state), _scriptPatcher(scriptPatcher), _cache(cache), _compare(compare), _ports(ports), _paint16(paint16), _screen(screen), _palette(palette), _cursor(cursor), _transitions(transitions) {
@@ -414,6 +431,7 @@ void GfxAnimate::update() {
 	for (it = _list.begin(); it != end; ++it) {
 		if (it->signal & kSignalAlwaysUpdate) {
 			// draw corresponding cel
+			ActorDraw actor(_s->_segMan, it->object);
 			_paint16->drawCel(it->viewId, it->loopNo, it->celNo, it->celRect, it->priority, it->paletteNo, it->scaleX, it->scaleY);
 			it->showBitsFlag = true;
 
@@ -446,6 +464,7 @@ void GfxAnimate::update() {
 	for (it = _list.begin(); it != end; ++it) {
 		if (it->signal & kSignalNoUpdate && !(it->signal & kSignalHidden)) {
 			// draw corresponding cel
+			ActorDraw actor(_s->_segMan, it->object);
 			_paint16->drawCel(it->viewId, it->loopNo, it->celNo, it->celRect, it->priority, it->paletteNo, it->scaleX, it->scaleY);
 			it->showBitsFlag = true;
 
@@ -471,6 +490,7 @@ void GfxAnimate::drawCels() {
 			writeSelector(_s->_segMan, it->object, SELECTOR(underBits), bitsHandle);
 
 			// draw corresponding cel
+			ActorDraw actor(_s->_segMan, it->object);
 			_paint16->drawCel(it->viewId, it->loopNo, it->celNo, it->celRect, it->priority, it->paletteNo, it->scaleX, it->scaleY, it->scaleSignal);
 			it->showBitsFlag = true;
 
@@ -647,6 +667,7 @@ void GfxAnimate::animateShowPic() {
 }
 
 void GfxAnimate::kernelAnimate(reg_t listReference, bool cycle, int argc, reg_t *argv) {
+	_lastAnimateTime = g_system->getMillis();
 	// If necessary, delay this kAnimate for a running PalVary.
 	// See delayForPalVaryWorkaround() for details.
 	if (_screen->_picNotValid)

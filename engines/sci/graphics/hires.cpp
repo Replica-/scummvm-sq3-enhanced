@@ -22,7 +22,9 @@
 #define FORBIDDEN_SYMBOL_EXCEPTION_getenv
 
 #include "common/scummsys.h"
+#include "audio/mixer_intern.h"
 #include "common/algorithm.h"
+#include "common/config-manager.h"
 #include "common/debug.h"
 #include "common/events.h"
 #include "common/file.h"
@@ -32,12 +34,21 @@
 #include "engines/util.h"
 #include "graphics/blit.h"
 #include "graphics/cursorman.h"
+#include "graphics/font.h"
+#include "graphics/fonts/ttf.h"
 #include "graphics/palette.h"
 #include "graphics/pixelformat.h"
 #include "graphics/surface.h"
 #include "image/png.h"
 
 #include "sci/sci.h"
+#include "sci/console.h"
+#include "sci/engine/kernel.h"
+#include "sci/engine/script.h"
+#include "sci/engine/seg_manager.h"
+#include "sci/engine/selector.h"
+#include "sci/engine/state.h"
+#include "sci/graphics/animate.h"
 #include "sci/graphics/helpers.h"
 #include "sci/graphics/drivers/gfxdriver_intern.h"
 #include "sci/graphics/hires.h"
@@ -45,8 +56,15 @@
 #include "sci/graphics/ports.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/verbbar.h"
+#include "sci/graphics/videopipe.h"
+#include "sci/parser/vocabulary.h"
 
 #include <stdlib.h>
+
+// every frame goes through here pixel by pixel (4 million of them): fast even in a build without -O
+#if defined(__GNUC__) && !defined(__OPTIMIZE__)
+#pragma GCC optimize("O2")
+#endif
 
 namespace Sci {
 
@@ -81,7 +99,37 @@ HiResSprites::HiResSprites(const Common::String &dir) : _dir(dir), _screen(nullp
 	_picArt(nullptr), _logDraws(envOrNull("SCI_HIRES_LOG") != nullptr) {
 	if (const char *d = envOrNull("SCI_HIRES_DUMP_PICS"))
 		_dumpPicsDir = normalisePath(d);
+	if (const char *set = envOrNull("SCI_HIRES_ART")) {
+		_artSet = CLIP<int>(atoi(set), 0, kArtSets - 1);
+		_artSetFixed = true;
+	} else if (ConfMan.hasKey("hires_art")) {
+		_artSet = CLIP<int>(ConfMan.getInt("hires_art"), 0, kArtSets - 1);
+	}
 	loadViewTints();
+}
+
+void hiResRedrawAll(); // after the driver class
+
+void HiResSprites::nextArtSet() {
+	static const char *const names[kArtSets] = { "Original art", "Painted art (Juggernaut)", "Pixel art (Klein)" };
+	_artSet = (_artSet + 1) % kArtSets;
+	debug(1, "HiRes: art set %d: %s", _artSet, names[_artSet]);
+	if (_picShown)
+		_picArt = findPicture(_picId, loadSet());
+	if (!_artSetFixed) {
+		ConfMan.setInt("hires_art", _artSet, Common::ConfigManager::kApplicationDomain);
+		ConfMan.flushToDisk();
+	}
+	hiResRedrawAll();
+	g_system->displayMessageOnOSD(Common::U32String(names[_artSet]));
+}
+
+const HiResSprites::Replacement *HiResSprites::artFor(const Record &rec) {
+	if (rec.artSet != loadSet()) {
+		rec.artSet = loadSet();
+		rec.art = findReplacement(rec.artKey, rec.artSet);
+	}
+	return rec.art;
 }
 
 void HiResSprites::loadViewTints() {
@@ -108,6 +156,18 @@ void HiResSprites::loadViewTints() {
 			_tintState[base] = st;
 		}
 		debug(1, "HiRes: view %d is view %d in other light", variant, base);
+	}
+	f.close();
+	// The klein art's own light for the same variants (lines as above, only "tint" counts)
+	Common::FSNode kleinNode{Common::Path(_dir + "/klein/views.txt")};
+	if (!kleinNode.exists() || !f.open(kleinNode))
+		return;
+	while (!f.eos()) {
+		int variant, base;
+		Tint t;
+		if (sscanf(f.readLine().c_str(), "tint %d %d %f %f %f %f %f %f %f %f %f %f %f %f", &variant, &base, &t.m[0], &t.m[1],
+		           &t.m[2], &t.m[3], &t.m[4], &t.m[5], &t.m[6], &t.m[7], &t.m[8], &t.m[9], &t.m[10], &t.m[11]) == 14)
+			_variantTintKlein[variant] = t;
 	}
 }
 
@@ -175,21 +235,165 @@ HiResSprites::Replacement *HiResSprites::loadPng(const Common::String &path) {
 	return art;
 }
 
+namespace {
+
+/** Box blur in place, radius r, separable (a running sum along rows, then columns). */
+void boxBlur(Common::Array<float> &v, int w, int h, int r) {
+	Common::Array<float> tmp(v.size());
+	const float n = 2.0f * r + 1.0f;
+	for (int y = 0; y < h; y++) {
+		const float *row = &v[y * w];
+		float sum = 0;
+		for (int x = -r - 1; x < r; x++)
+			sum += row[CLIP(x, 0, w - 1)];
+		for (int x = 0; x < w; x++) {
+			sum += row[MIN(x + r, w - 1)] - row[MAX(x - r - 1, 0)];
+			tmp[y * w + x] = sum / n;
+		}
+	}
+	for (int x = 0; x < w; x++) {
+		float sum = 0;
+		for (int y = -r - 1; y < r; y++)
+			sum += tmp[CLIP(y, 0, h - 1) * w + x];
+		for (int y = 0; y < h; y++) {
+			sum += tmp[MIN(y + r, h - 1) * w + x] - tmp[MAX(y - r - 1, 0) * w + x];
+			v[y * w + x] = sum / n;
+		}
+	}
+}
+
+/** Smooth value noise in -1..1, cells of the given size, the same for the same seed. */
+float valueNoise(float x, float y, float cell, uint32 seed) {
+	const int ix = (int)floorf(x / cell), iy = (int)floorf(y / cell);
+	const float fx = x / cell - ix, fy = y / cell - iy;
+	auto at = [seed](int cx, int cy) {
+		uint32 h = seed ^ ((uint32)cx * 374761393u) ^ ((uint32)cy * 668265263u);
+		h = (h ^ (h >> 13)) * 1274126177u;
+		return ((h ^ (h >> 16)) & 0xFFFF) / 32767.5f - 1.0f;
+	};
+	const float sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+	const float top = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * sx;
+	const float bot = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * sx;
+	return top + (bot - top) * sy;
+}
+
+} // End of anonymous namespace
+
+void HiResSprites::shadeFlatAreas(Replacement *art, uint16 picId) {
+	// Large flat areas of a room painting (a floor of plain tiles, a wall) get a little depth: darker
+	// into the corners along the ink lines that bound them, and a slow, faint light and dark across
+	// them. Busy, detailed parts and the ink itself are left as painted. SCI_HIRES_FLATSHADE=0: off.
+	const int w = art->width, h = art->height;
+	Common::Array<float> lum(w * h), ink(w * h), busy(w * h);
+	for (int i = 0; i < w * h; i++) {
+		const byte *p = &art->rgba[i * 4];
+		lum[i] = (p[0] * 0.299f + p[1] * 0.587f + p[2] * 0.114f);
+		ink[i] = lum[i] < 45.0f ? 1.0f : 0.0f;
+	}
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			const int i = y * w + x;
+			const float gx = x + 1 < w ? ABS(lum[i + 1] - lum[i]) : 0.0f;
+			const float gy = y + 1 < h ? ABS(lum[i + w] - lum[i]) : 0.0f;
+			busy[i] = (gx + gy > 10.0f && !ink[i]) ? 1.0f : 0.0f; // texture, not an ink line's edge
+		}
+	// ink lines' own edges are not texture: only count change away from ink
+	Common::Array<float> nearInk(ink);
+	boxBlur(nearInk, w, h, 2);
+	for (int i = 0; i < w * h; i++)
+		if (nearInk[i] > 0.0f)
+			busy[i] = 0.0f;
+	boxBlur(busy, w, h, 10);
+	Common::Array<float> occl(ink);
+	boxBlur(occl, w, h, 7);
+	boxBlur(occl, w, h, 7);
+
+	for (int y = 0; y < h; y++)
+		for (int x = 0; x < w; x++) {
+			const int i = y * w + x;
+			if (ink[i])
+				continue;
+			// dark colours are left alone (near the ink threshold the change would speckle them)
+			const float flat = CLIP(1.0f - busy[i] * 6.0f, 0.0f, 1.0f) * CLIP((lum[i] - 55.0f) / 50.0f, 0.0f, 1.0f);
+			if (flat <= 0.0f)
+				continue;
+			const float noise = valueNoise((float)x, (float)y, 190.0f, picId * 2654435761u) * 0.6f +
+			                    valueNoise((float)x, (float)y, 70.0f, picId * 40503u + 7u) * 0.4f;
+			const float f = 1.0f - flat * (CLIP(occl[i] * 1.6f, 0.0f, 0.42f) - noise * 0.06f);
+			byte *p = &art->rgba[i * 4];
+			for (int c = 0; c < 3; c++)
+				p[c] = (byte)CLIP<float>(p[c] * f + 0.5f, 0.0f, 255.0f);
+		}
+}
+
+const HiResSprites::Replacement *HiResSprites::findPicture(uint16 picId, byte artSet) {
+	if (_picCache[artSet].contains(picId))
+		return _picCache[artSet][picId];
+	const char *sub = artSet == kArtKlein ? "/klein" : "";
+	Replacement *art = loadPng(Common::String::format("%s%s/pic_%03d.png", _dir.c_str(), sub, picId));
+	if (art && (art->width != _width * kScale || art->height != _height * kScale)) {
+		warning("HiRes: pic_%03d.png must be %dx%d, ignored", picId, _width * kScale, _height * kScale);
+		art = nullptr;
+	}
+	if (art && artSet == kArtPainted) { // (pixel art keeps its own flat colours)
+		const char *flatShade = envOrNull("SCI_HIRES_FLATSHADE");
+		if (!flatShade || atoi(flatShade) != 0) {
+			const uint32 t0 = g_system->getMillis();
+			shadeFlatAreas(art, picId);
+			debug(1, "HiRes: shaded pic_%03d's flat areas in %u ms", picId, g_system->getMillis() - t0);
+		}
+	}
+	const Replacement *found = (!art && artSet == kArtKlein) ? findPicture(picId, kArtPainted) : art;
+	_picCache[artSet][picId] = found;
+	return found;
+}
+
+const Common::Array<byte> &HiResSprites::pictureDetail() {
+	if (!_picArt || _detailOf == _picArt)
+		return _detail;
+	_detailOf = _picArt;
+	_detailSerial++;
+	const int w = _picArt->width, h = _picArt->height;
+	const bool klein = _artSet == kArtKlein && _picArt != findPicture(_picId, kArtPainted);
+	Replacement *big = loadPng(Common::String::format("%s%s/pic_%03d_2x.png", _dir.c_str(), klein ? "/klein" : "", _picId));
+	if (big) {
+		_owned.pop_back(); // (kept here for this room only: 16 MB each)
+		const bool ok = big->width == w * kOut && big->height == h * kOut;
+		if (ok)
+			_detail = big->rgba;
+		else
+			warning("HiRes: pic_%03d_2x.png must be %dx%d, ignored", _picId, w * kOut, h * kOut);
+		delete big;
+		if (ok)
+			return _detail;
+	}
+	// no detailed one: the 4x picture, enlarged with soft steps (each new pixel 9:3:3:1 of the nearest four)
+	_detail.resize(w * kOut * h * kOut * 4);
+	const byte *src = _picArt->rgba.data();
+	byte *d = _detail.data();
+	for (int y = 0; y < h * kOut; y++) {
+		const byte *rowA = src + (y / 2) * w * 4;
+		const byte *rowB = src + CLIP(y / 2 + ((y & 1) ? 1 : -1), 0, h - 1) * w * 4;
+		for (int x = 0; x < w * kOut; x++, d += 4) {
+			const int a = (x / 2) * 4, b = CLIP(x / 2 + ((x & 1) ? 1 : -1), 0, w - 1) * 4;
+			for (int c = 0; c < 3; c++)
+				d[c] = (rowA[a + c] * 9 + rowA[b + c] * 3 + rowB[a + c] * 3 + rowB[b + c] + 8) >> 4;
+			d[3] = 255;
+		}
+	}
+	return _detail;
+}
+
 void HiResSprites::pictureDrawn(uint16 picId, bool addToFlag, const Common::Rect &picRect) {
 	if (_logDraws)
 		debug(1, "HiRes: picture %d%s", picId, addToFlag ? " (added)" : "");
 	if (addToFlag || !_screen)
 		return; // an overlay: pixels it changed no longer match the snapshot and stay as drawn
 
-	if (!_picCache.contains(picId)) {
-		Replacement *art = loadPng(Common::String::format("%s/pic_%03d.png", _dir.c_str(), picId));
-		if (art && (art->width != _width * kScale || art->height != _height * kScale)) {
-			warning("HiRes: pic_%03d.png must be %dx%d, ignored", picId, _width * kScale, _height * kScale);
-			art = nullptr;
-		}
-		_picCache[picId] = art;
-	}
-	_picArt = _picCache[picId];
+	_picArt = findPicture(picId, loadSet());
+	_picShown = true;
+	_picSerial++;
+	_picId = picId;
 	_picRect = picRect;
 	_picRect.clip(Common::Rect(0, 0, _width, _height));
 	for (int16 y = 0; y < _height; y++)
@@ -225,6 +429,16 @@ void HiResSprites::pictureDrawn(uint16 picId, bool addToFlag, const Common::Rect
 			Image::writePNG(f2, s, grey, 256);
 			f2.finalize();
 		}
+		// the control screen (0-15 x 17), where the walls and walk areas are
+		for (int16 y = 0; y < _height; y++)
+			for (int16 x = 0; x < _width; x++)
+				prio[y * _width + x] = _screen->getControl(x, y);
+		s.init(_width, _height, _width, prio.data(), Graphics::PixelFormat::createFormatCLUT8());
+		Common::DumpFile f3;
+		if (f3.open(Common::Path(Common::String::format("%s/pic_%03d_control.png", _dumpPicsDir.c_str(), picId)), true)) {
+			Image::writePNG(f3, s, grey, 256);
+			f3.finalize();
+		}
 	}
 }
 
@@ -244,18 +458,31 @@ void HiResSprites::clearAll() {
 		_owner[i] = 0;
 }
 
-const HiResSprites::Replacement *HiResSprites::findReplacement(uint16 viewId, int16 loopNo, int16 celNo) {
-	const uint32 key = ((uint32)viewId << 16) | ((loopNo & 0xFF) << 8) | (celNo & 0xFF);
-	Common::HashMap<uint32, Replacement *>::const_iterator it = _cache.find(key);
-	if (it != _cache.end())
+const HiResSprites::Replacement *HiResSprites::findReplacement(uint32 key, byte artSet) {
+	Common::HashMap<uint32, const Replacement *>::const_iterator it = _cache[artSet].find(key);
+	if (it != _cache[artSet].end())
 		return it->_value;
 
-	Replacement *art = loadPng(Common::String::format("%s/view_%03d/loop_%02d_cel_%02d.png", _dir.c_str(), viewId, loopNo, celNo));
-	_cache[key] = art;
+	const Replacement *art = loadPng(Common::String::format("%s%s/view_%03d/loop_%02d_cel_%02d.png", _dir.c_str(),
+		artSet == kArtKlein ? "/klein" : "", key >> 16, (key >> 8) & 0xFF, key & 0xFF));
+	// (only cels the painted set has are tracked at all, so the pixel art set can add to it but not extend it)
+	if (!art && artSet == kArtKlein)
+		art = findReplacement(key, kArtPainted);
+	else if (art) {
+		const Replacement *fine = loadPng(Common::String::format("%s%s/view_%03d/loop_%02d_cel_%02d_2x.png", _dir.c_str(),
+			artSet == kArtKlein ? "/klein" : "", key >> 16, (key >> 8) & 0xFF, key & 0xFF));
+		if (fine && fine->width == art->width * kOut && fine->height == art->height * kOut)
+			const_cast<Replacement *>(art)->fine = fine;
+		else if (fine)
+			warning("HiRes: view_%03d loop %d cel %d: the _2x picture must be %dx%d, ignored", key >> 16, (key >> 8) & 0xFF,
+				key & 0xFF, art->width * kOut, art->height * kOut);
+	}
+	_cache[artSet][key] = art;
 	return art;
 }
 
-uint16 HiResSprites::beginCel(uint16 viewId, int16 loopNo, int16 celNo, const Common::Rect &screenRect, byte priority) {
+uint16 HiResSprites::beginCel(uint16 viewId, int16 loopNo, int16 celNo, const Common::Rect &screenRect, byte priority,
+                              const Common::Rect &limit) {
 	if (!_screen)
 		return 0;
 	if (_logDraws) {
@@ -278,12 +505,13 @@ uint16 HiResSprites::beginCel(uint16 viewId, int16 loopNo, int16 celNo, const Co
 			const uint16 base = _variantBase[viewId];
 			artView = base;
 			tintKey = base;
-			target = _variantTint[viewId];
+			target = _artSet == kArtKlein && _variantTintKlein.contains(viewId) ? _variantTintKlein[viewId] : _variantTint[viewId];
 		}
 	} else if (_tintState.contains(viewId)) {
 		tintKey = viewId; // the base itself: back to its own colours
 	}
-	const Replacement *art = findReplacement(artView, loopNo, celNo);
+	const uint32 artKey = ((uint32)artView << 16) | ((loopNo & 0xFF) << 8) | (celNo & 0xFF);
+	const Replacement *art = findReplacement(artKey, loadSet());
 	if (!art)
 		return 0;
 	if (tintKey != 0xFFFF) {
@@ -301,9 +529,13 @@ uint16 HiResSprites::beginCel(uint16 viewId, int16 loopNo, int16 celNo, const Co
 	}
 	Record rec;
 	rec.rect = screenRect;
+	rec.limit = limit;
 	rec.priority = priority;
 	rec.art = art;
+	rec.artSet = loadSet();
+	rec.artKey = artKey;
 	rec.tintKey = tintKey;
+	rec.groundShadow = drawingActor;
 	_records.push_back(rec);
 	return _records.size();
 }
@@ -349,6 +581,69 @@ void HiResSprites::bitsRestore(const Common::Rect &rect, const byte *&memoryPtr)
 }
 
 // ---------------------------------------------------------------------------
+// Box text, kept for the clear font
+// ---------------------------------------------------------------------------
+
+namespace {
+
+struct TextBlock {
+	Common::Rect rect;    // the box's text as the game drew it (screen)
+	int align;            // SCI_TEXT16_ALIGNMENT_*: -1 right, 0 left, 1 centre
+	Common::String text;  // all of it, as the game had it (its own line breaks kept)
+	byte pen;
+	int16 lineH;          // the game font's line height
+	uint32 hash;          // of the screen pixels under rect just after drawing
+	int cell = 0;         // laid out (on first drawing): the clear font's size and its lines
+	Common::Array<Common::String> lines;
+};
+
+Common::Array<TextBlock> g_textBlocks;
+
+template<typename Pixel>
+uint32 hashPixels(const Common::Rect &r, Pixel pixel) {
+	uint32 h = 2166136261u;
+	for (int16 y = r.top; y < r.bottom; y++)
+		for (int16 x = r.left; x < r.right; x++)
+			h = (h ^ pixel(x, y)) * 16777619u;
+	return h;
+}
+
+} // End of anonymous namespace
+
+class HiResSpriteDriver;
+static HiResSpriteDriver *g_hiresDriver = nullptr;
+void hiResTextRedraw(const Common::Rect &r); // after the driver class
+
+void hiResTextBlock(const Common::Rect &rect, const Common::String &text, int align, byte penColor, int16 lineHeight) {
+	if (!g_hiresSprites || !g_sci || !g_sci->_gfxScreen || text.empty())
+		return;
+	GfxScreen *screen = g_sci->_gfxScreen;
+	Common::Rect r = rect;
+	r.clip(Common::Rect(0, 0, screen->getWidth(), screen->getHeight()));
+	if (r.isEmpty() || r != rect)
+		return;
+	TextBlock block;
+	block.rect = rect;
+	block.align = align;
+	block.text = text;
+	block.pen = penColor;
+	block.lineH = MAX<int16>(lineHeight, 1);
+	block.hash = hashPixels(rect, [screen](int16 x, int16 y) { return (uint32)screen->getVisual(x, y); });
+	// a box drawn over an older one replaces it
+	for (uint i = 0; i < g_textBlocks.size();) {
+		if (g_textBlocks[i].rect.intersects(rect))
+			g_textBlocks.remove_at(i);
+		else
+			i++;
+	}
+	if (g_textBlocks.size() >= 32)
+		g_textBlocks.remove_at(0);
+	g_textBlocks.push_back(block);
+	// text shown line by line (a dialog's button) is on screen already: show it in the clear font now
+	hiResTextRedraw(rect);
+}
+
+// ---------------------------------------------------------------------------
 // HiResSpriteDriver: 4x, full colour
 // ---------------------------------------------------------------------------
 
@@ -372,26 +667,70 @@ public:
 	bool supportsPalIntensity() const override { return true; }
 	bool supportsHiResGraphics() const override { return false; }
 	bool driverBasedTextRendering() const override { return false; }
+	/** Box text just laid out over what's on screen already: show it in the clear font. */
+	void redrawText(const Common::Rect &r);
+	void redrawAll() { if (_ready) refresh(Common::Rect(0, 0, _lowW, _lowH)); }
 
 private:
 	enum { S = HiResSprites::kScale };
 
+	enum { O = HiResSprites::kOut };
+
 	void refresh(Common::Rect r);
+	void enlarge(const Common::Rect &hi);
+	/** A shadow falls on the composed pixel at idx: keep/255 of its light stays. */
+	void darken(int idx, int keep) {
+		byte r, g, b;
+		const uint32 old = _hires[idx];
+		_format.colorToRGB(old, r, g, b);
+		_hires[idx] = _format.RGBToColor(r * keep / 255, g * keep / 255, b * keep / 255);
+		if (_bgLight[idx] && old == _bgPix[idx]) { // still the bare background: its detail darkens alike
+			_bgPix[idx] = _hires[idx];
+			_bgLight[idx] = MAX(1, _bgLight[idx] * keep / 255);
+		}
+		if (_fineSet[idx] && old == _finePix[idx]) { // a fine sprite's pixels too
+			_finePix[idx] = _hires[idx];
+			for (int k = 0; k < O * O; k++) {
+				uint32 &c = _fineCol[idx * O * O + k];
+				_format.colorToRGB(c, r, g, b);
+				c = _format.RGBToColor(r * keep / 255, g * keep / 255, b * keep / 255);
+			}
+		}
+	}
+	void updateDetail();
+	/** The O x O screen pixels a composed pixel stands for just now. */
+	void finePixels(int idx, uint32 *out) const;
 	void compose(const Common::Rect &r);
 	void drawRecord(const HiResSprites::Record &rec, const Common::Rect &clipHi);
+	void drawGroundShadow(const HiResSprites::Record &rec, const Common::Rect &clipHi);
 	void scriptedRun();
 	void runScript();
 	void writeShot();
+	void writeVideoFrames(uint32 count);
 	void updateVerbBar(const Common::Point &hi);
 	void applyCursor();
 	bool inWindow(int x, int y) const {
-		for (uint i = 0; i < _windows.size(); i++)
-			if (_windows[i].contains(x, y))
-				return true;
+		for (uint i = 0; i < _windows.size(); i++) {
+			const Common::Rect &w = _windows[i];
+			if (!w.contains(x, y))
+				continue;
+			// the frame's 1-pixel shadow starts a pixel in: its top-right and bottom-left corners
+			// are left undrawn by the game, so the room shows there
+			if ((x == w.right - 1 && y == w.top) || (x == w.left && y == w.bottom - 1))
+				continue;
+			return true;
+		}
 		return false;
 	}
 	Common::Array<Common::Rect> _windows; // open game windows, gathered at each compose
 	uint _loggedWindows = 0;
+
+	// box text redrawn in a clear TrueType font (<dir>/ui/text.ttf), one size per SCI font height
+	void drawTextLines(const Common::Rect &r, const Common::Rect &clipHi);
+	bool layOut(TextBlock &block, int w, int h);
+	const Graphics::Font *textFont(int cellH);
+	Common::HashMap<int, Graphics::Font *> _textFonts;
+	bool _textFontMissing = false;
 	bool _inScriptedRun = false;
 
 	// the game's own cursor (4x), kept so it can come back after a verb cursor
@@ -407,6 +746,17 @@ private:
 	Graphics::PixelFormat _screenFormat; // what the backend gave us
 	byte *_bmp;         // what the game last showed, 8-bit, lowW x lowH
 	uint32 *_hires;     // the composed 4x frame
+	// where the frame is the room's background: its light (255 = full, 0 = something else was drawn) and the
+	// colour it left there, so whatever is painted over it later shows by the difference
+	Common::Array<byte> _bgLight;
+	Common::Array<uint32> _bgPix;
+	Common::Array<uint32> _detail; // the background at the screen's resolution, in _format
+	uint32 _detailSerial = 0;
+	// where a sprite with a picture at the screen's resolution was drawn: its O x O pixels per composed one, and
+	// the colour it left in the composed frame (whatever is drawn over it later shows by the difference)
+	Common::Array<byte> _fineSet;
+	Common::Array<uint32> _finePix, _fineCol;
+	Common::Array<uint32> _out;    // the frame as shown, O x the 4x one
 	byte *_push;        // conversion buffer when the screen format differs
 	byte _pal[256 * 3];
 	uint32 _pal32[256];
@@ -417,7 +767,17 @@ private:
 	//  SCI_HIRES_KEYS="ms:key;ms:key"  press keys at those times (esc, enter, space, up, down, left, right,
 	//                                  text=<words> types the words, any other single character)
 	//  SCI_HIRES_QUIT_MS=<ms>    quit after that long
+	//  SCI_HIRES_VIDEO=<file.mp4>  record the screen (with the mouse pointer) at SCI_HIRES_VIDEO_FPS (30)
+	//                              by piping frames into ffmpeg (SCI_HIRES_FFMPEG, else "ffmpeg" on the PATH)
 	Common::String _shotDir;
+	VideoPipe *_video = nullptr;
+	uint32 _videoPicSerial = 0;
+	Common::DumpFile _videoAudio;   // <video>.pcm: s16le stereo at the mixer's rate, 1/fps s per frame
+	uint32 _audioRate = 0;
+	uint64 _audioFrames = 0;
+	Common::Array<byte> _audioBuf;
+	uint32 _videoFps = 30, _videoFrames = 0;
+	Common::Array<uint32> _videoBuf;
 	uint32 _shotInterval, _startTime, _lastShot, _quitAt;
 	int _shotCount;
 	struct ScriptedKey { uint32 at; Common::String what; };
@@ -431,9 +791,23 @@ HiResSpriteDriver::HiResSpriteDriver(HiResSprites *sprites, uint16 lowW, uint16 
 	_shotInterval(1000), _startTime(0), _lastShot(0), _quitAt(0), _shotCount(0), _nextKey(0), _quitSent(false) {
 	memset(_pal, 0, sizeof(_pal));
 	memset(_pal32, 0, sizeof(_pal32));
+	g_hiresDriver = this;
 }
 
 HiResSpriteDriver::~HiResSpriteDriver() {
+	if (g_hiresDriver == this)
+		g_hiresDriver = nullptr;
+	if (_audioRate) {
+		static_cast<Audio::MixerImpl *>(g_system->getMixer())->setExternalClock(false);
+		_videoAudio.finalize();
+		_videoAudio.close();
+	}
+	if (_video) {
+		videoPipeClose(_video);
+		debug(1, "HiRes: video closed after %u frames", _videoFrames);
+	}
+	for (Common::HashMap<int, Graphics::Font *>::iterator i = _textFonts.begin(); i != _textFonts.end(); ++i)
+		delete i->_value;
 	delete[] _bmp;
 	delete[] _hires;
 	delete[] _push;
@@ -462,16 +836,22 @@ bool HiResSpriteDriver::initScreen(const Graphics::PixelFormat *srcRGBFormat) {
 		if (!found)
 			error("HiRes sprites: the graphics backend offers no RGB screen format");
 
-		initGraphics(_screenW, _screenH, &chosen);
+		initGraphics(_screenW * O, _screenH * O, &chosen);
 		_screenFormat = g_system->getScreenFormat();
 		if (_screenFormat.bytesPerPixel < 2)
 			error("HiRes sprites: could not get an RGB screen");
-		debug(1, "HiRes: %dx%d screen, %d bytes per pixel", _screenW, _screenH, _screenFormat.bytesPerPixel);
+		debug(1, "HiRes: %dx%d screen, %d bytes per pixel", _screenW * O, _screenH * O, _screenFormat.bytesPerPixel);
 
 		_bmp = new byte[_lowW * _lowH]();
 		_hires = new uint32[_screenW * _screenH]();
+		_bgLight.resize(_screenW * _screenH);
+		_bgPix.resize(_screenW * _screenH);
+		_fineSet.resize(_screenW * _screenH);
+		_finePix.resize(_screenW * _screenH);
+		_fineCol.resize(_screenW * _screenH * O * O);
+		_out.resize(_screenW * O * _screenH * O);
 		if (_screenFormat != _format)
-			_push = new byte[_screenW * _screenH * _screenFormat.bytesPerPixel]();
+			_push = new byte[_screenW * O * _screenH * O * _screenFormat.bytesPerPixel]();
 		_pixelSize = _screenFormat.bytesPerPixel;
 
 		if (const char *dir = envOrNull("SCI_HIRES_SHOTS"))
@@ -498,7 +878,33 @@ bool HiResSpriteDriver::initScreen(const Graphics::PixelFormat *srcRGBFormat) {
 				pos = end + 1;
 			}
 		}
+		if (const char *video = envOrNull("SCI_HIRES_VIDEO")) {
+			if (const char *fps = envOrNull("SCI_HIRES_VIDEO_FPS"))
+				_videoFps = CLIP(atoi(fps), 1, 60);
+			const char *ffmpeg = envOrNull("SCI_HIRES_FFMPEG");
+			// the composed frame's byte order in memory (createFormatRGBA32 depends on the endianness)
+			const uint32 probe = _format.RGBToColor(1, 2, 3);
+			const byte *pb = (const byte *)&probe;
+			const char *pixFmt = pb[0] == 1 ? "rgba" : pb[1] == 1 ? "argb" : pb[3] == 1 ? "abgr" : "bgra";
+			const Common::String cmd = Common::String::format(
+				"\"%s\" -loglevel error -y -f rawvideo -pix_fmt %s -s %dx%d -r %u -i - "
+				"-c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -movflags +faststart \"%s\"",
+				ffmpeg ? ffmpeg : "ffmpeg", pixFmt, _screenW, _screenH, _videoFps, video);
+			_video = videoPipeOpen(cmd.c_str());
+			if (!_video)
+				warning("HiRes: could not start %s", cmd.c_str());
+			else
+				debug(1, "HiRes: recording video to %s at %u fps", video, _videoFps);
+			// the sound, mixed on the video's clock (the sound device itself goes quiet)
+			Audio::MixerImpl *mixer = static_cast<Audio::MixerImpl *>(g_system->getMixer());
+			if (_video && mixer && _videoAudio.open(Common::Path(Common::String(video) + ".pcm"), true)) {
+				_audioRate = mixer->getOutputRate();
+				mixer->setExternalClock(true);
+				debug(1, "HiRes: recording sound to %s.pcm (%u Hz stereo s16le)", video, _audioRate);
+			}
+		}
 		_startTime = g_system->getMillis();
+		debug(1, "HiRes: test clock starts %u ms after the backend's", _startTime); // lines a disk-audio track up
 		_ready = true;
 		if (!g_verbBar)
 			g_verbBar = VerbBar::create(_sprites->dir()); // only when the art is there (<dir>/ui)
@@ -528,25 +934,99 @@ void HiResSpriteDriver::copyRectToScreen(const byte *src, int srcX, int srcY, in
 }
 
 void HiResSpriteDriver::refresh(Common::Rect r) {
-	r.grow(HiResSprites::kMaxSpill);
+	r.grow(MAX<int>(HiResSprites::kMaxSpill, HiResSprites::kWindowShadow)); // sprite spill, a window's shadow
 	r.clip(Common::Rect(0, 0, _lowW, _lowH));
 	if (r.isEmpty())
 		return;
 	compose(r);
 	if (g_verbBar)
 		g_verbBar->draw(_hires, _screenW, _format, Common::Rect(r.left * S, r.top * S, r.right * S, r.bottom * S));
-	const uint32 *src = _hires + r.top * S * _screenW + r.left * S;
+	enlarge(Common::Rect(r.left * S, r.top * S, r.right * S, r.bottom * S));
+	const int F = S * O, outPitch = _screenW * O * 4;
+	const uint32 *src = _out.data() + r.top * F * _screenW * O + r.left * F;
 	if (_push) {
 		const int bpp = _screenFormat.bytesPerPixel;
-		Graphics::crossBlit(_push, (const byte *)src, r.width() * S * bpp, _screenW * 4, r.width() * S, r.height() * S, _screenFormat, _format);
-		g_system->copyRectToScreen(_push, r.width() * S * bpp, r.left * S, r.top * S, r.width() * S, r.height() * S);
+		Graphics::crossBlit(_push, (const byte *)src, r.width() * F * bpp, outPitch, r.width() * F, r.height() * F, _screenFormat, _format);
+		g_system->copyRectToScreen(_push, r.width() * F * bpp, r.left * F, r.top * F, r.width() * F, r.height() * F);
 	} else {
-		g_system->copyRectToScreen(src, _screenW * 4, r.left * S, r.top * S, r.width() * S, r.height() * S);
+		g_system->copyRectToScreen(src, outPitch, r.left * F, r.top * F, r.width() * F, r.height() * F);
 	}
 	scriptedRun();
 }
 
+void HiResSpriteDriver::updateDetail() {
+	const Common::Array<byte> &detail = _sprites->pictureDetail();
+	if (_sprites->detailSerial() == _detailSerial)
+		return;
+	_detailSerial = _sprites->detailSerial();
+	_detail.resize(detail.size() / 4);
+	const byte *s = detail.data();
+	for (uint i = 0; i < _detail.size(); i++, s += 4)
+		_detail[i] = _format.RGBToColor(s[0], s[1], s[2]);
+}
+
+void HiResSpriteDriver::finePixels(int idx, uint32 *out) const {
+	const uint32 col = _hires[idx];
+	if (_fineSet[idx] && col == _finePix[idx]) {
+		for (int k = 0; k < O * O; k++)
+			out[k] = _fineCol[idx * O * O + k];
+		return;
+	}
+	const int light = _bgLight[idx];
+	const bool bg = light && col == _bgPix[idx] && _detail.size() == _out.size();
+	const int pitch = _screenW * O;
+	const int at = (idx / _screenW) * O * pitch + (idx % _screenW) * O;
+	for (int k = 0; k < O * O; k++) {
+		out[k] = bg ? _detail[at + (k / O) * pitch + k % O] : col;
+		if (bg && light < 255) {
+			byte r, g, b;
+			_format.colorToRGB(out[k], r, g, b);
+			out[k] = _format.RGBToColor(r * light / 255, g * light / 255, b * light / 255);
+		}
+	}
+}
+
+void HiResSpriteDriver::enlarge(const Common::Rect &hi) {
+	updateDetail();
+	const bool haveDetail = _detail.size() == _out.size();
+	const int pitch = _screenW * O;
+	for (int y = hi.top; y < hi.bottom; y++) {
+		int idx = y * _screenW + hi.left;
+		int o = y * O * pitch + hi.left * O;
+		for (int x = hi.left; x < hi.right; x++, idx++, o += O) {
+			const uint32 col = _hires[idx];
+			if (_fineSet[idx] && col == _finePix[idx]) {
+				for (int k = 0; k < O * O; k++)
+					_out[o + (k / O) * pitch + k % O] = _fineCol[idx * O * O + k];
+				continue;
+			}
+			const int light = _bgLight[idx];
+			if (!haveDetail || !light || col != _bgPix[idx]) {
+				for (int j = 0; j < O; j++)
+					for (int i = 0; i < O; i++)
+						_out[o + j * pitch + i] = col;
+				continue;
+			}
+			for (int j = 0; j < O; j++)
+				for (int i = 0; i < O; i++) {
+					uint32 c = _detail[o + j * pitch + i];
+					if (light < 255) {
+						byte r, g, b;
+						_format.colorToRGB(c, r, g, b);
+						c = _format.RGBToColor(r * light / 255, g * light / 255, b * light / 255);
+					}
+					_out[o + j * pitch + i] = c;
+				}
+		}
+	}
+	if (g_verbBar)
+		g_verbBar->drawFine(_out.data(), pitch, _format, Common::Rect(hi.left * O, hi.top * O, hi.right * O, hi.bottom * O));
+}
+
 void HiResSpriteDriver::compose(const Common::Rect &r) {
+	updateDetail();
+	for (int y = r.top * S; y < r.bottom * S; y++)
+		memset(&_fineSet[y * _screenW + r.left * S], 0, r.width() * S);
 	// Open windows (message boxes, dialogs, the input line) show exactly what the game drew:
 	// a box pixel that happens to match the room's colour there must not turn into room art.
 	_windows.clear();
@@ -572,11 +1052,14 @@ void HiResSpriteDriver::compose(const Common::Rect &r) {
 				const uint32 col = _pal32[c];
 				uint32 *d = _hires + (y * S) * _screenW + x * S;
 				for (int j = 0; j < S; j++, d += _screenW)
-					for (int i = 0; i < S; i++)
+					for (int i = 0; i < S; i++) {
 						d[i] = col;
+						_bgLight[d + i - _hires] = 0;
+					}
 				continue;
 			}
-			if (_sprites->isOwned(x, y, c))
+			// (in the original art the game's own pixels show, sprites and all)
+			if (!_sprites->originalArt() && _sprites->isOwned(x, y, c))
 				c = _sprites->underAt(x, y);
 			uint32 *d = _hires + (y * S) * _screenW + x * S;
 			// the room background where it still shows, from its 4x painting
@@ -584,13 +1067,19 @@ void HiResSpriteDriver::compose(const Common::Rect &r) {
 				const int bgPitch = _sprites->pictureArtWidth() * 4;
 				for (int j = 0; j < S; j++, d += _screenW, bg += bgPitch)
 					for (int i = 0; i < S; i++)
+					{
 						d[i] = _format.RGBToColor(bg[i * 4], bg[i * 4 + 1], bg[i * 4 + 2]);
+						_bgPix[d + i - _hires] = d[i];
+						_bgLight[d + i - _hires] = 255;
+					}
 				continue;
 			}
 			const uint32 col = _pal32[c];
 			for (int j = 0; j < S; j++, d += _screenW)
-				for (int i = 0; i < S; i++)
+				for (int i = 0; i < S; i++) {
 					d[i] = col;
+					_bgLight[d + i - _hires] = 0;
+				}
 		}
 	}
 
@@ -616,7 +1105,7 @@ void HiResSpriteDriver::compose(const Common::Rect &r) {
 	scan.grow(HiResSprites::kMaxSpill);
 	scan.clip(Common::Rect(0, 0, _lowW, _lowH));
 	Common::Array<uint16> ids;
-	for (int16 y = scan.top; y < scan.bottom; y++) {
+	for (int16 y = scan.top; y < scan.bottom && !_sprites->originalArt(); y++) {
 		for (int16 x = scan.left; x < scan.right; x++) {
 			const uint16 id = _sprites->ownerAt(x, y);
 			if (id && _sprites->isOwned(x, y, _bmp[y * _lowW + x]) && Common::find(ids.begin(), ids.end(), id) == ids.end())
@@ -626,12 +1115,224 @@ void HiResSpriteDriver::compose(const Common::Rect &r) {
 	Common::sort(ids.begin(), ids.end());
 
 	const Common::Rect clipHi(r.left * S, r.top * S, r.right * S, r.bottom * S);
+	// 1b. a soft shadow on the ground under each walking character, before any sprite is drawn
+	for (uint i = 0; i < ids.size(); i++)
+		if (_sprites->record(ids[i]).groundShadow)
+			drawGroundShadow(_sprites->record(ids[i]), clipHi);
 	for (uint i = 0; i < ids.size(); i++)
 		drawRecord(_sprites->record(ids[i]), clipHi);
+
+	// 2b. box text in the clear font, over what the game drew
+	drawTextLines(r, clipHi);
+
+	// 3. a soft drop shadow down and right of each window (message boxes, speech bubbles), as deep as the
+	// redraw margin round a changed rect, so it comes and goes with its window
+	const int sh = HiResSprites::kWindowShadow * S;
+	for (uint w = 0; w < _windows.size(); w++) {
+		const Common::Rect &win = _windows[w];
+		if (win.width() >= _lowW - 2) // the full-screen picture window, not a box
+			continue;
+		Common::Rect shadowHi(win.left * S + sh, win.top * S + sh, win.right * S + sh, win.bottom * S + sh);
+		shadowHi.clip(clipHi);
+		shadowHi.clip(Common::Rect(0, 0, _lowW * S, _lowH * S));
+		for (int hy = shadowHi.top; hy < shadowHi.bottom; hy++) {
+			uint32 *d = _hires + hy * _screenW + shadowHi.left;
+			for (int hx = shadowHi.left; hx < shadowHi.right; hx++, d++) {
+				if (inWindow(hx / S, hy / S))
+					continue;
+				// darker near the box, fading out at the shadow's far edges
+				const int fromRight = win.right * S + sh - 1 - hx, fromBottom = win.bottom * S + sh - 1 - hy;
+				const int edge = MIN<int>(MIN<int>(fromRight, fromBottom), sh);
+				const int keep = 255 - (60 + edge * 140 / sh); // 255 = untouched
+				darken(d - _hires, keep);
+			}
+		}
+	}
+}
+
+const Graphics::Font *HiResSpriteDriver::textFont(int cellH) {
+	if (_textFontMissing)
+		return nullptr;
+	if (_textFonts.contains(cellH))
+		return _textFonts[cellH];
+	Common::FSNode node{Common::Path(_sprites->dir() + "/ui/text.ttf")};
+	Common::SeekableReadStream *stream = node.exists() ? node.createReadStream() : nullptr;
+	Graphics::Font *font = stream ? Graphics::loadTTFFont(stream, DisposeAfterUse::YES, cellH, Graphics::kTTFSizeModeCell,
+	                                                      0, 0, Graphics::kTTFRenderModeNormal) : nullptr;
+	if (!font) {
+		debug(1, "HiRes: no %s/ui/text.ttf: box text stays in the game's font", _sprites->dir().c_str());
+		_textFontMissing = true;
+		return nullptr;
+	}
+	_textFonts[cellH] = font;
+	return font;
+}
+
+void HiResSpriteDriver::drawTextLines(const Common::Rect &r, const Common::Rect &clipHi) {
+	if (g_textBlocks.empty() || (g_verbBar && g_verbBar->silent()))
+		return;
+	for (uint i = 0; i < g_textBlocks.size(); i++) {
+		TextBlock &block = g_textBlocks[i];
+		if (!block.rect.intersects(r))
+			continue;
+		// only while the screen still shows exactly what the game drew there
+		if (hashPixels(block.rect, [this](int16 x, int16 y) { return (uint32)_bmp[y * _lowW + x]; }) != block.hash)
+			continue;
+		// on a plain background: every pixel the pen or one other colour
+		int bg = -1;
+		bool plain = true;
+		for (int16 y = block.rect.top; y < block.rect.bottom && plain; y++)
+			for (int16 x = block.rect.left; x < block.rect.right; x++) {
+				const byte c = _bmp[y * _lowW + x];
+				if (c == block.pen)
+					continue;
+				if (bg < 0)
+					bg = c;
+				else if (c != bg) {
+					plain = false;
+					break;
+				}
+			}
+		if (!plain || bg < 0)
+			continue;
+
+		const Common::Rect hi(block.rect.left * S, block.rect.top * S, block.rect.right * S, block.rect.bottom * S);
+		if (!block.cell && !layOut(block, hi.width(), hi.height()))
+			return; // no font
+		const Graphics::Font *font = textFont(block.cell);
+
+		Common::Rect area = hi;
+		area.clip(clipHi);
+		if (area.isEmpty())
+			continue;
+		for (int y = area.top; y < area.bottom; y++) {
+			uint32 *d = _hires + y * _screenW + area.left;
+			for (int x = area.left; x < area.right; x++)
+				*d++ = _pal32[bg];
+		}
+		Graphics::Surface screen;
+		screen.init(_screenW, _screenH, _screenW * 4, _hires, _format);
+		Graphics::Surface sub = screen.getSubArea(area);
+		const int lineH = font->getFontHeight();
+		int y = hi.top + (hi.height() - lineH * (int)block.lines.size()) / 2;
+		for (uint l = 0; l < block.lines.size(); l++, y += lineH) {
+			const int w = font->getStringWidth(block.lines[l]);
+			int x = hi.left;
+			if (block.align == 1)
+				x = hi.left + (hi.width() - w) / 2;
+			else if (block.align == -1)
+				x = hi.right - w;
+			font->drawString(&sub, block.lines[l], x - area.left, y - area.top, MAX(w, 1) + 8, _pal32[block.pen]);
+		}
+	}
+}
+
+bool HiResSpriteDriver::layOut(TextBlock &block, int w, int h) {
+	// the words, and the game's own line breaks
+	Common::Array<Common::Array<Common::String> > paragraphs(1);
+	Common::String word;
+	for (uint i = 0; i <= block.text.size(); i++) {
+		const char c = i < block.text.size() ? block.text[i] : '\0';
+		if (c == ' ' || c == '\0' || c == '\n' || c == '\r') {
+			if (!word.empty())
+				paragraphs.back().push_back(word);
+			word.clear();
+			if (c == '\n' || (c == '\r' && (i + 1 >= block.text.size() || block.text[i + 1] != '\n')))
+				paragraphs.push_back(Common::Array<Common::String>());
+		} else
+			word += c;
+	}
+	// the biggest font (up to a quarter over the game's line height) whose word-wrapped lines fit the box
+	const int base = block.lineH * S;
+	for (int cell = base * 5 / 4; cell >= base * 2 / 3; cell -= 2) {
+		const Graphics::Font *font = textFont(cell);
+		if (!font)
+			return false;
+		Common::Array<Common::String> lines;
+		bool fits = true;
+		for (uint p = 0; p < paragraphs.size() && fits; p++) {
+			Common::String line;
+			for (uint k = 0; k < paragraphs[p].size(); k++) {
+				const Common::String next = line.empty() ? paragraphs[p][k] : line + " " + paragraphs[p][k];
+				if (line.empty() || font->getStringWidth(next) <= w)
+					line = next;
+				else {
+					lines.push_back(line);
+					line = paragraphs[p][k];
+				}
+				if (font->getStringWidth(line) > w)
+					fits = false; // one word wider than the box
+			}
+			if (!line.empty() || paragraphs.size() > 1)
+				lines.push_back(line);
+		}
+		while (!lines.empty() && lines.back().empty())
+			lines.pop_back();
+		block.cell = cell;
+		block.lines = lines;
+		if (fits && font->getFontHeight() * (int)lines.size() <= h)
+			break;
+	}
+	return true;
+}
+
+void HiResSpriteDriver::redrawText(const Common::Rect &r) {
+	if (hashPixels(r, [this](int16 x, int16 y) { return (uint32)_bmp[y * _lowW + x]; }) ==
+	    hashPixels(r, [](int16 x, int16 y) { return (uint32)g_sci->_gfxScreen->getVisual(x, y); }))
+		refresh(r);
+}
+
+void hiResTextRedraw(const Common::Rect &r) {
+	if (g_hiresDriver)
+		g_hiresDriver->redrawText(r);
+}
+
+void hiResRedrawAll() {
+	if (g_hiresDriver)
+		g_hiresDriver->redrawAll();
+}
+
+void HiResSpriteDriver::drawGroundShadow(const HiResSprites::Record &rec, const Common::Rect &clipHi) {
+	// an ellipse round the feet (the cel's bottom row), darkest in the middle and fading out; it stays
+	// within the cel's width and the redraw margin below it, so it comes and goes with the character
+	const float cx = (rec.rect.left + rec.rect.right) * S * 0.5f;
+	const float cy = (rec.rect.bottom - 1) * S + S * 0.5f;
+	const float rx = MAX<float>(rec.rect.width() * S * 0.5f + S, S * 2.0f);
+	const float ry = MIN<float>(MAX<float>(rx * 0.3f, S * 1.5f), HiResSprites::kMaxSpill * S + S * 0.5f);
+	Common::Rect area((int)(cx - rx), (int)(cy - ry), (int)(cx + rx) + 1, (int)(cy + ry) + 1);
+	area.clip(clipHi);
+	area.clip(Common::Rect(rec.limit.left * S, rec.limit.top * S, rec.limit.right * S, rec.limit.bottom * S));
+	area.clip(Common::Rect(0, 0, _lowW * S, _lowH * S));
+	if (area.isEmpty())
+		return;
+	GfxScreen *screen = _sprites->screen();
+	for (int hy = area.top; hy < area.bottom; hy++) {
+		const int ly = hy / S;
+		const float dy = (hy + 0.5f - cy) / ry;
+		uint32 *d = _hires + hy * _screenW + area.left;
+		for (int hx = area.left; hx < area.right; hx++, d++) {
+			const float dx = (hx + 0.5f - cx) / rx;
+			const float e = dx * dx + dy * dy;
+			if (e >= 1.0f)
+				continue;
+			const int lx = hx / S;
+			if (inWindow(lx, ly))
+				continue;
+			// something in front of the character hides its shadow too
+			if (rec.priority < screen->getPriority(lx, ly))
+				continue;
+			// a firm middle with a soft rim: up to ~55% darker
+			const float f = MIN<float>(1.0f, (1.0f - e) * 2.2f);
+			const int keep = 255 - (int)(140.0f * f * (2.0f - f));
+			darken(d - _hires, keep);
+		}
+	}
 }
 
 void HiResSpriteDriver::drawRecord(const HiResSprites::Record &rec, const Common::Rect &clipHi) {
-	const HiResSprites::Replacement *art = rec.art;
+	const HiResSprites::Replacement *art = _sprites->artFor(rec);
+	if (!art)
+		return;
 	GfxScreen *screen = _sprites->screen();
 	const int celW = rec.rect.width() * S;
 	const int celH = rec.rect.height() * S;
@@ -640,6 +1341,8 @@ void HiResSpriteDriver::drawRecord(const HiResSprites::Record &rec, const Common
 
 	Common::Rect dst(x0, y0, x0 + art->width, y0 + art->height);
 	dst.clip(clipHi);
+	// where the port cut the low-res cel (the crowd's heads under the status line, room 95)
+	dst.clip(Common::Rect(rec.limit.left * S, rec.limit.top * S, rec.limit.right * S, rec.limit.bottom * S));
 	if (dst.isEmpty())
 		return;
 	// a character in other light: its own art recoloured (true colour), fading between lights
@@ -667,6 +1370,29 @@ void HiResSpriteDriver::drawRecord(const HiResSprites::Record &rec, const Common
 			// (a text box, another actor) also hides it
 			if (_sprites->ownerAt(lx, ly) && !_sprites->isOwned(lx, ly, _bmp[ly * _lowW + lx]))
 				continue;
+			if (art->fine) { // drawn at the screen's resolution; the composed pixel is the mean
+				const int idx = d - _hires;
+				uint32 px[O * O];
+				finePixels(idx, px);
+				int sumR = 0, sumG = 0, sumB = 0;
+				for (int k = 0; k < O * O; k++) {
+					const byte *f = &art->fine->rgba[(((hy - y0) * O + k / O) * art->fine->width + (hx - x0) * O + k % O) * 4];
+					byte r, g, b;
+					_format.colorToRGB(px[k], r, g, b);
+					float c[3] = { (float)f[0], (float)f[1], (float)f[2] };
+					if (tint)
+						for (int i = 0; i < 3; i++)
+							c[i] = CLIP<float>(tm[i * 4] * f[0] + tm[i * 4 + 1] * f[1] + tm[i * 4 + 2] * f[2] + tm[i * 4 + 3], 0.0f, 255.0f);
+					r = ((int)c[0] * f[3] + r * (255 - f[3])) / 255;
+					g = ((int)c[1] * f[3] + g * (255 - f[3])) / 255;
+					b = ((int)c[2] * f[3] + b * (255 - f[3])) / 255;
+					_fineCol[idx * O * O + k] = _format.RGBToColor(r, g, b);
+					sumR += r; sumG += g; sumB += b;
+				}
+				*d = _finePix[idx] = _format.RGBToColor(sumR / (O * O), sumG / (O * O), sumB / (O * O));
+				_fineSet[idx] = 1;
+				continue;
+			}
 			byte sr = s[0], sg = s[1], sb = s[2];
 			if (tint) {
 				sr = (byte)CLIP<float>(tm[0] * s[0] + tm[1] * s[1] + tm[2] * s[2] + tm[3], 0.0f, 255.0f);
@@ -699,6 +1425,86 @@ void HiResSpriteDriver::runScript() {
 	const uint32 now = g_system->getMillis() - _startTime;
 
 	while (_nextKey < _keys.size() && _keys[_nextKey].at <= now) {
+		if (_keys[_nextKey].what.hasPrefix("every=")) {
+			// "every=MS/UNTIL/KEY": KEY now and every MS ms up to UNTIL (a long fight without a huge key list)
+			const ScriptedKey k = _keys[_nextKey];
+			uint ms = 0, until = 0;
+			const char *slash = strchr(k.what.c_str() + 6, '/');
+			const char *slash2 = slash ? strchr(slash + 1, '/') : nullptr;
+			if (slash2 && sscanf(k.what.c_str() + 6, "%u/%u/", &ms, &until) == 2 && ms) {
+				_keys[_nextKey].what = Common::String(slash2 + 1); // runs next, as this one
+				if (now + ms <= until) {
+					ScriptedKey again = { now + ms, k.what };
+					uint i = _nextKey + 1;
+					while (i < _keys.size() && _keys[i].at <= again.at)
+						i++;
+					_keys.insert_at(i, again);
+				}
+			} else
+				_nextKey++;
+			continue;
+		}
+		if (_keys[_nextKey].what.hasPrefix("if=")) {
+			// "if=COND&COND/KEY": KEY only when every condition holds (a test run reacting like a player):
+			// script:NAME (the room's script), cast:NAME (that actor drawn), view:NAME=V (it shows view V),
+			// g:N=V / g:N!V (global N is / isn't V)
+			const Common::String k = _keys[_nextKey].what;
+			const char *slash = strchr(k.c_str() + 3, '/');
+			bool ok = slash != nullptr;
+			EngineState *s = g_sci->getEngineState();
+			SegManager *segMan = s->_segMan;
+			Common::String conds = slash ? Common::String(k.c_str() + 3, slash) : Common::String();
+			while (ok && !conds.empty()) {
+				const char *amp = strchr(conds.c_str(), '&');
+				Common::String c = amp ? Common::String(conds.c_str(), amp) : conds;
+				conds = amp ? Common::String(amp + 1) : Common::String();
+				const bool negate = c.hasPrefix("!"); // "!cond": it must not hold
+				if (negate)
+					c = Common::String(c.c_str() + 1);
+				if (c.hasPrefix("script:")) {
+					const reg_t room = s->variables[VAR_GLOBAL][2];
+					const int scriptSel = g_sci->getKernel()->findSelector("script");
+					const reg_t scr = room.isNull() || scriptSel < 0 ? NULL_REG : readSelector(segMan, room, scriptSel);
+					ok = !scr.isNull() && !strcmp(segMan->getObjectName(scr), c.c_str() + 7);
+				} else if (c.hasPrefix("cast:") || c.hasPrefix("view:")) {
+					Common::String name(c.c_str() + 5);
+					int view = -1;
+					if (const char *eq = strchr(name.c_str(), '=')) {
+						view = atoi(eq + 1);
+						name = Common::String(name.c_str(), eq);
+					}
+					bool found = false;
+					if (g_sci->_gfxAnimate) {
+						const AnimateList &cast = g_sci->_gfxAnimate->lastCast();
+						for (AnimateList::const_iterator it = cast.begin(); it != cast.end(); ++it)
+							if (!it->object.isNull() && (view < 0 || it->viewId == view) &&
+							    !strcmp(segMan->getObjectName(it->object), name.c_str()))
+								found = true;
+					}
+					ok = found;
+				} else if (c.hasPrefix("g:")) {
+					int n = 0, v = 0;
+					char op = 0;
+					if (sscanf(c.c_str() + 2, "%d%c%d", &n, &op, &v) == 3) {
+						const int16 now16 = (int16)s->variables[VAR_GLOBAL][n].getOffset();
+						ok = op == '=' ? now16 == v : now16 != v;
+					} else
+						ok = false;
+				} else if (c.hasPrefix("egox>")) {
+					// "egox>N": Roger's x is past N (stop the grabber over a spot)
+					const reg_t ego = s->variables[VAR_GLOBAL][0];
+					ok = !ego.isNull() && (int16)readSelectorValue(segMan, ego, SELECTOR(x)) > atoi(c.c_str() + 5);
+				} else
+					ok = false;
+				if (negate)
+					ok = !ok;
+			}
+			if (ok && slash)
+				_keys[_nextKey].what = Common::String(slash + 1); // runs next, as this one
+			else
+				_nextKey++;
+			continue;
+		}
 		const Common::String &what = _keys[_nextKey].what;
 		Common::String text;
 		Common::KeyCode code = Common::KEYCODE_INVALID;
@@ -709,15 +1515,209 @@ void HiResSpriteDriver::runScript() {
 		else if (what == "down") code = Common::KEYCODE_DOWN;
 		else if (what == "left") code = Common::KEYCODE_LEFT;
 		else if (what == "right") code = Common::KEYCODE_RIGHT;
+		else if (what == "kp5") code = Common::KEYCODE_KP5; // SCI's stop (the grabber)
+		else if (what.size() >= 2 && what.size() <= 3 && what[0] == 'f' && atoi(what.c_str() + 1) >= 1 && atoi(what.c_str() + 1) <= 12)
+			code = (Common::KeyCode)(Common::KEYCODE_F1 + atoi(what.c_str() + 1) - 1);
 		else if (what.hasPrefix("text=")) text = Common::String(what.c_str() + 5);
 		Common::EventManager *em = g_system->getEventManager();
 		int mx, my;
+		if (what == "hints" || what == "nohints") {
+			// the Alt labels on or off (Alt itself can't be held in a scripted run)
+			if (g_verbBar)
+				g_verbBar->forceHints(what == "hints");
+			_nextKey++;
+			continue;
+		}
+		if (what == "clickego") {
+			// test runs: a left click on Roger wherever he is now (a moving Roger can't be hit by time)
+			EngineState *s = g_sci->getEngineState();
+			const reg_t e = s->variables[VAR_GLOBAL][kGlobalVarEgo];
+			SegManager *seg = s->_segMan;
+			if (!e.isNull() && lookupSelector(seg, e, SELECTOR(x), nullptr, nullptr) == kSelectorVariable && g_sci->_gfxPorts &&
+			    g_sci->_gfxPorts->_picWind) {
+				const Port *pic = g_sci->_gfxPorts->_picWind;
+				const int x = ((int16)readSelectorValue(seg, e, SELECTOR(x)) + pic->left) * 4 + 2;
+				const int y = ((int16)readSelectorValue(seg, e, SELECTOR(y)) + pic->top - 4) * 4 + 2;
+				g_system->warpMouse(x * O, y * O);
+				Common::Event ev;
+				ev.mouse = Common::Point(x * O, y * O);
+				ev.type = Common::EVENT_MOUSEMOVE;
+				em->pushEvent(ev);
+				ev.type = Common::EVENT_LBUTTONDOWN;
+				em->pushEvent(ev);
+				ev.type = Common::EVENT_LBUTTONUP;
+				em->pushEvent(ev);
+				debug(1, "HiRes: scripted click on Roger at (%d,%d) at %u ms", x, y, now);
+			}
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("save=") || what.hasPrefix("load=") || what == "where") {
+			// test runs: save / restore a slot (a playthrough goes on from where the last run got to),
+			// and log the room and where Roger stands
+			if (what == "where") {
+				EngineState *s = g_sci->getEngineState();
+				const reg_t e = s->variables[VAR_GLOBAL][kGlobalVarEgo];
+				SegManager *seg = s->_segMan;
+				if (!e.isNull() && lookupSelector(seg, e, SELECTOR(x), nullptr, nullptr) == kSelectorVariable)
+					debug(1, "HiRes: where: room %d, ego at (%d,%d) view %d", s->currentRoomNumber(),
+					      (int16)readSelectorValue(seg, e, SELECTOR(x)), (int16)readSelectorValue(seg, e, SELECTOR(y)),
+					      (int16)readSelectorValue(seg, e, SELECTOR(view)));
+				// the room's exits (Room's north/south/east/west properties), for mapping the game
+				const reg_t room = s->variables[VAR_GLOBAL][2];
+				Common::String exits;
+				static const char *const dirs[] = { "north", "south", "east", "west" };
+				for (int d = 0; d < 4 && !room.isNull(); d++) {
+					const int sel = g_sci->getKernel()->findSelector(dirs[d]);
+					if (sel >= 0 && lookupSelector(seg, room, sel, nullptr, nullptr) == kSelectorVariable)
+						exits += Common::String::format(" %s=%d", dirs[d], (int16)readSelectorValue(seg, room, sel));
+				}
+				debug(1, "HiRes: where: exits%s", exits.c_str());
+			} else {
+				const int slot = atoi(what.c_str() + 5);
+				const Common::Error err = what.hasPrefix("save=") ? g_sci->saveGameState(slot, Common::String::format("test %d", slot), false)
+				                                                  : g_sci->loadGameState(slot);
+				debug(1, "HiRes: scripted %s at %u ms: %s", what.c_str(), now, err.getCode() == Common::kNoError ? "ok" : err.getDesc().c_str());
+			}
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("disasm=")) {
+			// test runs: every method of a loaded script's objects to the log (finding what a room wants)
+			EngineState *s = g_sci->getEngineState();
+			const SegmentId seg = s->_segMan->getScriptSegment(atoi(what.c_str() + 7));
+			Script *scr = seg ? s->_segMan->getScript(seg) : nullptr;
+			if (scr) {
+				for (ObjMap::const_iterator it = scr->getObjectMap().begin(); it != scr->getObjectMap().end(); ++it) {
+					const Object &obj = it->_value;
+					debugN("=== object %s\n", s->_segMan->getObjectName(obj.getPos()));
+					for (uint16 m = 0; m < obj.getMethodCount(); m++) {
+						reg_t addr = obj.getFunction(m);
+						debugN("--- method %s\n", g_sci->getKernel()->getSelectorName(obj.getFuncSelector(m)).c_str());
+						reg_t farthest = addr;
+						for (int n = 0; n < 4000 && addr.getOffset() > 0; n++) {
+							const reg_t prev = addr;
+							reg_t jump;
+							if (isJumpOpcode(s, addr, jump) && jump > farthest)
+								farthest = jump;
+							addr = disassemble(s, make_reg32(addr.getSegment(), addr.getOffset()), &obj, false, false, false);
+							if (addr.isNull() && prev < farthest)
+								addr = prev + 1;
+						}
+					}
+				}
+			} else
+				debug(1, "HiRes: script %s not loaded", what.c_str() + 7);
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("said=")) {
+			// test runs: a Said spec of a loaded script, "said=SCRIPT:HEXOFFSET", to the log as words
+			EngineState *s = g_sci->getEngineState();
+			const char *colon = strchr(what.c_str() + 5, ':');
+			const SegmentId seg = colon ? s->_segMan->getScriptSegment(atoi(what.c_str() + 5)) : 0;
+			if (seg) {
+				const reg_t at = make_reg(seg, (uint16)strtol(colon + 1, nullptr, 16));
+				SegmentRef ref = s->_segMan->dereference(at);
+				if (ref.isRaw) {
+					debugN("HiRes: said %s: ", what.c_str() + 5);
+					g_sci->getVocabulary()->debugDecipherSaidBlock(SciSpan<const byte>(ref.raw, ref.maxSize, "said"));
+					debugN("\n");
+				}
+			}
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("bytes=")) {
+			// test runs: raw bytes of a loaded script, "bytes=SCRIPT:HEXOFFSET:COUNT", to the log
+			EngineState *s = g_sci->getEngineState();
+			int scriptNo = 0;
+			uint off = 0, count = 0;
+			if (sscanf(what.c_str() + 6, "%d:%x:%u", &scriptNo, &off, &count) == 3) {
+				const SegmentId seg = s->_segMan->getScriptSegment(scriptNo);
+				Script *scr = seg ? s->_segMan->getScript(seg) : nullptr;
+				if (scr) {
+					const byte *buf = scr->getBuf();
+					Common::String line = Common::String::format("HiRes: bytes %d:%04x:", scriptNo, off);
+					for (uint i = 0; i < count && off + i < scr->getBufSize(); i++)
+						line += Common::String::format(" %02x", buf[off + i]);
+					debug(1, "%s", line.c_str());
+				}
+			}
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("objs=")) {
+			// test runs: every object of a loaded script with its properties (name = value) to the log
+			EngineState *s = g_sci->getEngineState();
+			const SegmentId seg = s->_segMan->getScriptSegment(atoi(what.c_str() + 5));
+			Script *scr = seg ? s->_segMan->getScript(seg) : nullptr;
+			if (scr) {
+				for (ObjMap::const_iterator it = scr->getObjectMap().begin(); it != scr->getObjectMap().end(); ++it) {
+					const Object &obj = it->_value;
+					Common::String line = Common::String::format("HiRes: obj %s:", s->_segMan->getObjectName(obj.getPos()));
+					const Object *cls = obj.getClass(s->_segMan); // SCI0: the class holds the property names
+					for (uint i = 0; i < obj.getVarCount(); i++) {
+						const reg_t v = obj.getVariable(i);
+						const int sel = cls && i < cls->getVarCount() ? cls->getVarSelector(i) : -1;
+						line += Common::String::format(" %s=%s", sel >= 0 ? g_sci->getKernel()->getSelectorName(sel).c_str() : "?",
+						                               v.isNumber() ? Common::String::format("%d", (int16)v.getOffset()).c_str() :
+						                               s->_segMan->getObjectName(v));
+					}
+					debug(1, "%s", line.c_str());
+				}
+			} else
+				debug(1, "HiRes: script %s not loaded", what.c_str() + 5);
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("ctlmap=")) {
+			// test runs: the live control screen (with what the room added to the picture) in a region,
+			// "ctlmap=X0,Y0,X1,Y1" in screen pixels, one hex digit a pixel
+			int x0, y0, x1, y1;
+			if (sscanf(what.c_str() + 7, "%d,%d,%d,%d", &x0, &y0, &x1, &y1) == 4 && g_sci->_gfxScreen) {
+				for (int y = y0; y < y1; y++) {
+					Common::String row = Common::String::format("HiRes: ctl %3d ", y);
+					for (int x = x0; x < x1; x++)
+						row += Common::String::format("%x", g_sci->_gfxScreen->getControl(x, y) & 15);
+					debug(1, "%s", row.c_str());
+				}
+			}
+			_nextKey++;
+			continue;
+		}
+		if (what == "things") {
+			if (g_verbBar)
+				g_verbBar->logThings();
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("gametext=")) {
+			// test runs: as if the game had just shown this message (the verb bar's "too far" retry)
+			if (g_verbBar)
+				g_verbBar->gameText(what.c_str() + 9);
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("verb=")) {
+			// test runs: choose a verb as if its button were clicked (walk, look, hand, talk, smell)
+			if (g_verbBar)
+				g_verbBar->testVerb(Common::String(what.c_str() + 5));
+			_nextKey++;
+			continue;
+		}
+		if (what.hasPrefix("item=")) {
+			if (g_verbBar)
+				g_verbBar->testPickItem(Common::String(what.c_str() + 5));
+			_nextKey++;
+			continue;
+		}
 		if (what.hasPrefix("choose=")) {
 			// click the "Do what?" row with this text (a test of what the bar offers)
 			Common::Point hi;
 			if (g_verbBar && g_verbBar->menuRowAt(Common::String(what.c_str() + 7), hi)) {
 				Common::Event ev;
-				ev.mouse = hi;
+				ev.mouse = hi * (int)O;
 				ev.type = Common::EVENT_LBUTTONDOWN;
 				em->pushEvent(ev);
 				ev.type = Common::EVENT_LBUTTONUP;
@@ -727,13 +1727,73 @@ void HiResSpriteDriver::runScript() {
 			_nextKey++;
 			continue;
 		}
+		if (what.hasPrefix("clickon=") && g_sci->_gfxAnimate) {
+			// test runs: a left click on the middle of the actor of that object name (one that moves about)
+			SegManager *segMan = g_sci->getEngineState()->_segMan;
+			const AnimateList &cast = g_sci->_gfxAnimate->lastCast();
+			const Port *pic = g_sci->_gfxPorts ? g_sci->_gfxPorts->_picWind : nullptr;
+			// "clickon=NAME:N": only when it stands within N pixels (x) of Roger, as a player waits for it
+			Common::String name(what.c_str() + 8);
+			// "?OBJ=VIEW": only while that actor shows that view (the red robot winding up a punch, 205)
+			Common::String ifObj;
+			int ifView = -1;
+			if (const char *q = strchr(name.c_str(), '?')) {
+				const char *eq = strchr(q, '=');
+				if (eq) {
+					ifObj = Common::String(q + 1, eq);
+					ifView = atoi(eq + 1);
+				}
+				name = Common::String(name.c_str(), q);
+			}
+			if (ifView >= 0) {
+				bool showing = false;
+				for (AnimateList::const_iterator it = cast.begin(); it != cast.end(); ++it)
+					if (!it->object.isNull() && it->viewId == ifView && !strcmp(segMan->getObjectName(it->object), ifObj.c_str()))
+						showing = true;
+				if (!showing) {
+					_nextKey++;
+					continue;
+				}
+			}
+			int within = -1;
+			const char *colon2 = strchr(name.c_str(), ':');
+			if (colon2) {
+				within = atoi(colon2 + 1);
+				name = Common::String(name.c_str(), colon2);
+			}
+			const reg_t egoObj = g_sci->getEngineState()->variables[VAR_GLOBAL][0];
+			int egoX = -10000;
+			for (AnimateList::const_iterator it = cast.begin(); it != cast.end(); ++it)
+				if (it->object == egoObj)
+					egoX = it->x;
+			for (AnimateList::const_iterator it = cast.begin(); it != cast.end(); ++it) {
+				if (it->object.isNull() || strcmp(segMan->getObjectName(it->object), name.c_str()))
+					continue;
+				if (within >= 0 && ABS(it->x - egoX) > within)
+					break;
+				mx = ((it->celRect.left + it->celRect.right) / 2 + (pic ? pic->left : 0)) * 4;
+				my = ((it->celRect.top + it->celRect.bottom) / 2 + (pic ? pic->top : 0)) * 4;
+				Common::Event ev;
+				ev.mouse = Common::Point(mx * O, my * O);
+				ev.type = Common::EVENT_MOUSEMOVE;
+				em->pushEvent(ev);
+				ev.type = Common::EVENT_LBUTTONDOWN;
+				em->pushEvent(ev);
+				ev.type = Common::EVENT_LBUTTONUP;
+				em->pushEvent(ev);
+				debug(1, "HiRes: scripted click on %s at %d,%d (Roger at x %d)", name.c_str(), mx, my, egoX);
+				break;
+			}
+			_nextKey++;
+			continue;
+		}
 		if ((what.hasPrefix("move=") || what.hasPrefix("click=") || what.hasPrefix("rclick=")) &&
 		    sscanf(strchr(what.c_str(), '=') + 1, "%d,%d", &mx, &my) == 2) {
 			// mouse in 4x screen coordinates: move there, and click (left or right)
-			g_system->warpMouse(mx, my);
+			g_system->warpMouse(mx * O, my * O);
 			Common::Event ev;
 			ev.type = Common::EVENT_MOUSEMOVE;
-			ev.mouse = Common::Point(mx, my);
+			ev.mouse = Common::Point(mx * O, my * O);
 			em->pushEvent(ev);
 			if (!what.hasPrefix("move=")) {
 				const bool right = what.hasPrefix("rclick=");
@@ -776,10 +1836,76 @@ void HiResSpriteDriver::runScript() {
 		writeShot();
 	}
 
+	if (_video) {
+		if (_sprites->pictureSerial() != _videoPicSerial) {
+			_videoPicSerial = _sprites->pictureSerial();
+			debug(1, "HiRes: video: room picture %u shown at %u ms", _sprites->pictureId(), now);
+		}
+		// one frame per 1/fps second of play; a slow game cycle repeats the frame so time stays true
+		const uint32 due = (uint32)((uint64)now * _videoFps / 1000) + 1;
+		if (due > _videoFrames)
+			writeVideoFrames(due - _videoFrames);
+	}
+
 	if (_quitAt && now >= _quitAt && !_quitSent) {
 		_quitSent = true;
 		Engine::quitGame();
 	}
+}
+
+void HiResSpriteDriver::writeVideoFrames(uint32 count) {
+	_videoBuf.resize(_screenW * _screenH);
+	memcpy(_videoBuf.data(), _hires, _screenW * _screenH * 4);
+	// the mouse pointer is the backend's, not in the frame: draw it in
+	if (CursorMan.isVisible()) {
+		const Common::Point m = g_system->getEventManager()->getMousePos() / (int)O;
+		auto plot = [this](int x, int y, byte r, byte g, byte b, byte a) {
+			if (x < 0 || y < 0 || x >= _screenW || y >= _screenH || !a)
+				return;
+			uint32 &d = _videoBuf[y * _screenW + x];
+			if (a < 255) {
+				byte dr, dg, db;
+				_format.colorToRGB(d, dr, dg, db);
+				r = (r * a + dr * (255 - a)) / 255;
+				g = (g * a + dg * (255 - a)) / 255;
+				b = (b * a + db * (255 - a)) / 255;
+			}
+			d = _format.RGBToColor(r, g, b);
+		};
+		if (_verbCursor) {
+			const VerbBar::Image &img = _verbCursor->img;
+			for (int y = 0; y < img.h; y++)
+				for (int x = 0; x < img.w; x++) {
+					const byte *s = &img.rgba[(y * img.w + x) * 4];
+					plot(m.x - _verbCursor->hotX + x, m.y - _verbCursor->hotY + y, s[0], s[1], s[2], s[3]);
+				}
+		} else if (!_cursor.empty()) {
+			for (int y = 0; y < (int)_gameCurH; y++)
+				for (int x = 0; x < (int)_gameCurW; x++) {
+					const byte c = _cursor[y * _gameCurW + x];
+					if (c != (byte)_gameCurKey)
+						plot(m.x - _gameCurHotX + x, m.y - _gameCurHotY + y, _pal[c * 3], _pal[c * 3 + 1], _pal[c * 3 + 2], 255);
+				}
+		}
+	}
+	for (uint32 i = 0; i < count && _video; i++) {
+		if (_audioRate) {
+			const uint64 want = (uint64)(_videoFrames + i + 1) * _audioRate / _videoFps;
+			const uint n = (uint)(want - _audioFrames);
+			_audioBuf.resize(n * 4);
+			if (n) {
+				static_cast<Audio::MixerImpl *>(g_system->getMixer())->mixExternal(_audioBuf.data(), n * 4);
+				_videoAudio.write(_audioBuf.data(), n * 4);
+			}
+			_audioFrames = want;
+		}
+		if (!videoPipeWrite(_video, _videoBuf.data(), _screenW * _screenH * 4)) {
+			warning("HiRes: the video encoder stopped taking frames");
+			videoPipeClose(_video);
+			_video = nullptr;
+		}
+	}
+	_videoFrames += count;
 }
 
 void HiResSpriteDriver::writeShot() {
@@ -789,6 +1915,18 @@ void HiResSpriteDriver::writeShot() {
 	Common::DumpFile f;
 	if (f.open(Common::Path(Common::String::format("%s/shot_%04d.png", _shotDir.c_str(), _shotCount)), true)) {
 		Graphics::Surface *rgb = hi.convertTo(Graphics::PixelFormat::createFormatRGB24());
+		Image::writePNG(f, *rgb);
+		rgb->free();
+		delete rgb;
+		f.finalize();
+		f.close();
+	}
+	// SCI_HIRES_SHOT_FULL: also as shown, at the screen's resolution
+	if (envOrNull("SCI_HIRES_SHOT_FULL") &&
+	    f.open(Common::Path(Common::String::format("%s/full_%04d.png", _shotDir.c_str(), _shotCount)), true)) {
+		Graphics::Surface out;
+		out.init(_screenW * O, _screenH * O, _screenW * O * 4, _out.data(), _format);
+		Graphics::Surface *rgb = out.convertTo(Graphics::PixelFormat::createFormatRGB24());
 		Image::writePNG(f, *rgb);
 		rgb->free();
 		delete rgb;
@@ -824,7 +1962,11 @@ void HiResSpriteDriver::applyCursor() {
 	if (!_verbCursor) {
 		if (_cursor.empty())
 			return;
-		CursorMan.replaceCursor(_cursor.data(), _gameCurW, _gameCurH, _gameCurHotX, _gameCurHotY, _gameCurKey);
+		Common::Array<byte> big(_gameCurW * O * _gameCurH * O);
+		for (uint y = 0; y < _gameCurH * O; y++)
+			for (uint x = 0; x < _gameCurW * O; x++)
+				big[y * _gameCurW * O + x] = _cursor[(y / O) * _gameCurW + x / O];
+		CursorMan.replaceCursor(big.data(), _gameCurW * O, _gameCurH * O, _gameCurHotX * O, _gameCurHotY * O, _gameCurKey);
 		CursorMan.replaceCursorPalette(_pal, 0, 256);
 		return;
 	}
@@ -832,9 +1974,10 @@ void HiResSpriteDriver::applyCursor() {
 	const VerbBar::Image &img = _verbCursor->img;
 	const int bpp = _screenFormat.bytesPerPixel;
 	const uint32 key = _screenFormat.RGBToColor(255, 0, 255);
-	_verbCursorPixels.resize(img.w * img.h * bpp);
-	for (int i = 0; i < img.w * img.h; i++) {
-		const byte *s = &img.rgba[i * 4];
+	const int cw = img.w * O, ch = img.h * O;
+	_verbCursorPixels.resize(cw * ch * bpp);
+	for (int i = 0; i < cw * ch; i++) {
+		const byte *s = &img.rgba[((i / cw / O) * img.w + (i % cw) / O) * 4];
 		uint32 c = key;
 		if (s[3] >= 128) {
 			c = _screenFormat.RGBToColor(s[0], s[1], s[2]);
@@ -846,7 +1989,7 @@ void HiResSpriteDriver::applyCursor() {
 		else
 			((uint32 *)_verbCursorPixels.data())[i] = c;
 	}
-	CursorMan.replaceCursor(_verbCursorPixels.data(), img.w, img.h, _verbCursor->hotX, _verbCursor->hotY, key, &_screenFormat);
+	CursorMan.replaceCursor(_verbCursorPixels.data(), cw, ch, _verbCursor->hotX * O, _verbCursor->hotY * O, key, &_screenFormat);
 }
 
 void HiResSpriteDriver::updateVerbBar(const Common::Point &hi) {
@@ -869,7 +2012,7 @@ Common::Point HiResSpriteDriver::getMousePos() const {
 	// The engine polls the mouse every game cycle, even when nothing on
 	// screen changes, so the scripted keys and timed shots run from here too.
 	const_cast<HiResSpriteDriver *>(this)->scriptedRun();
-	Common::Point p = GfxDriver::getMousePos();
+	Common::Point p = GfxDriver::getMousePos() / (int)O;
 	if (g_verbBar && _ready)
 		const_cast<HiResSpriteDriver *>(this)->updateVerbBar(p);
 	Common::Rect fading;
@@ -879,15 +2022,15 @@ Common::Point HiResSpriteDriver::getMousePos() const {
 }
 
 void HiResSpriteDriver::setMousePos(const Common::Point &pos) const {
-	g_system->warpMouse(pos.x * S, pos.y * S);
+	g_system->warpMouse(pos.x * S * O, pos.y * S * O);
 }
 
 void HiResSpriteDriver::setShakePos(int shakeXOffset, int shakeYOffset) const {
-	g_system->setShakePos(shakeXOffset * S, shakeYOffset * S);
+	g_system->setShakePos(shakeXOffset * S * O, shakeYOffset * S * O);
 }
 
 void HiResSpriteDriver::clearRect(const Common::Rect &r) const {
-	GfxDriver::clearRect(Common::Rect(r.left * S, r.top * S, r.right * S, r.bottom * S));
+	GfxDriver::clearRect(Common::Rect(r.left * S * O, r.top * S * O, r.right * S * O, r.bottom * S * O));
 }
 
 void HiResSpriteDriver::copyCurrentBitmap(byte *dest, uint32 size) const {

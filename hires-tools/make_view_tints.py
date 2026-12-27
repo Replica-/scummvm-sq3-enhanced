@@ -17,6 +17,8 @@ from PIL import Image
 H = sys.argv[1]
 DUMP = 'D:/development/sq3/dump'
 groups = sys.argv[2:] or ['0:6,18,32,113,126,127']
+# variants drawn with a chosen colouring instead of the fitted one: view 6, Roger in shade
+NATURAL = {6: [0.50, 0, 0, 0, 0, 0.52, 0, 0, 0, 0, 0.60, 0.03]}
 
 lines = ['# lighting variants drawn as the base view recoloured (make_view_tints.py)']
 for g in groups:
@@ -50,6 +52,10 @@ for g in groups:
         coef, *_ = np.linalg.lstsq(X1, Y, rcond=None)  # 4x3
         M = coef.T  # 3x4: rows r, g, b
         err = np.abs(X1 @ coef - Y).mean() * 255
+        if v in NATURAL:
+            # the game's palette swap for this light turns hair and skin purple: in true colour a
+            # plain darkening reads better (and fades in without changing hue)
+            M = np.array(NATURAL[v], dtype=float).reshape(3, 4)
         lines.append('tint %d %d %s' % (v, base, ' '.join('%.4f' % c for c in M.flatten())))
         lines.extend(skips)
         print('view %3d from view %d: %d frames, %d pixels, mean error %.1f/255' % (v, base, frames, len(X), err))

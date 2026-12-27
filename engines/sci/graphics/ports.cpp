@@ -335,6 +335,8 @@ Window *GfxPorts::addWindow(const Common::Rect &dims, const Common::Rect *restor
 	else
 		_windowList.push_back(pwnd);
 	openPort(pwnd);
+	if (g_verbBar)
+		g_verbBar->windowOpened(); // a message box takes the next click at once
 
 	r = dims;
 	// This looks fishy, but it's exactly what Sierra did. They removed last

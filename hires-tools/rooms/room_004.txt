@@ -1,0 +1,17 @@
+# Room 4 (the junk bay by the conveyer tower, picture 4): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+44 47 69 65 window
+0 22 105 108 jupiter
+75 66 173 110 cog
+15 66 173 175 cog
+120 17 238 54 arm
+237 10 283 98 conveyer,bucket @241,111
+205 60 320 160 junk
+30 10 320 62 junk
+0 60 320 172 floor
+0 165 320 200 debris
+# boarding: he rides up when he stands astride the line at the tower's foot (the room checks colours 0+1 under him)
+# as a bucket comes by; "get on" only gets a joke, so a walk or hand click just takes him there to wait
+237 10 283 98 say: @241,111
+# anywhere on the floor and junk round the tower's foot: straight to the boarding patch (it's a few pixels wide)
+190 84 290 128 say: @241,111

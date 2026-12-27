@@ -43,6 +43,7 @@
 #include "sci/graphics/palette16.h"
 #include "sci/graphics/ports.h"
 #include "sci/graphics/screen.h"
+#include "sci/graphics/verbbar.h"
 #include "sci/parser/vocabulary.h"
 #include "sci/sound/audio.h"
 #include "sci/sound/music.h"
@@ -1240,6 +1241,8 @@ bool gamestate_save(EngineState *s, int saveId, const Common::String &savename, 
 	}
 
 	delete saveStream;
+	if (g_verbBar)
+		g_verbBar->saveKnowledge(filename); // what the player knows goes with the save
 	return true;
 }
 
@@ -1273,6 +1276,8 @@ bool gamestate_save(EngineState *s, Common::WriteStream *fh, const Common::Strin
 extern int showScummVMDialog(const Common::U32String &message, const Common::U32String &altButton = Common::U32String(), bool alignCenter = true);
 
 void gamestate_afterRestoreFixUp(EngineState *s, int savegameId) {
+	verbBarRestored(g_sci->getSavegameName(savegameId));
+
 	switch (g_sci->getGameId()) {
 	case GID_CAMELOT: {
 		// WORKAROUND: CAMELOT depends on its dynamic menu state persisting. The menu items'

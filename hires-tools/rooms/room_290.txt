@@ -1,0 +1,8 @@
+# Room 290 (the Astro Chicken machine, worked by the keyboard): each part of the screen presses a key.
+# left top right bottom key:X / say:X  (screen pixels, 320x200; any verb's click presses the key)
+48 186 140 198 say:insert_buckazoid
+142 186 252 198 key:f6
+0 10 100 186 key:left
+220 10 320 186 key:right
+100 10 220 100 key:up
+100 100 220 186 key:down

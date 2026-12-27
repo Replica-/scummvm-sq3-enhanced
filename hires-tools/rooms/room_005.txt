@@ -1,0 +1,12 @@
+# Room 5 (the wrecked tanker and the robot skeleton, picture 5): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+175 102 248 148 panel
+37 80 160 158 tube
+35 80 248 159 ship
+228 133 290 160 skull
+228 157 308 185 bone
+170 165 308 200 skeleton
+218 30 320 105 junk
+0 10 320 80 wall
+0 112 130 175 floor
+0 158 320 200 debris

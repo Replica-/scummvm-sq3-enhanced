@@ -1,0 +1,15 @@
+# Room 29 (Monolith Burger from outside, right half, picture 29): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+195 18 320 50 sign
+215 67 320 86 menu
+218 87 320 125 counter
+140 66 166 105 door
+110 130 320 182 table
+120 100 270 150 floor
+0 55 82 125 ship
+82 52 320 165 window
+80 10 320 200 wall
+# the empty booth: a walk or hand click walks there and sits
+160 128 215 160 say:sit @186,151
+# the Astro Chicken machine: the hand plays it
+180 80 200 120 astro,video @190,126

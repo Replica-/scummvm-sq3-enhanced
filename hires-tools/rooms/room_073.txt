@@ -1,0 +1,4 @@
+# Room 73 (inside the generator, picture 73): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 18 122 140 device
+120 10 320 120 wall

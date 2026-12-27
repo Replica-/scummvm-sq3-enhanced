@@ -1,0 +1,10 @@
+# Room 62 (the crashed ship on the rocks, picture 62): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+62 52 288 165 ship
+0 75 60 150 cliff
+260 105 320 200 cliff
+0 10 320 18 air
+0 15 320 52 volcano
+0 50 320 200 rock
+# the ramp under the ship: a walk or hand click walks onto it, and he goes in
+100 100 220 175 say: @158,155

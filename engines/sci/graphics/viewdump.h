@@ -57,6 +57,7 @@ bool dumpAllPicsFromEnvironment();
 
 /** SCI_DUMP_PHRASES: where to write every script's parser sentences (empty when not set). */
 Common::String phraseDumpPathFromEnvironment();
+Common::String textDumpPathFromEnvironment();
 
 } // End of namespace Sci
 

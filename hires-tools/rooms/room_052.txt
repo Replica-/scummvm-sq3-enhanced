@@ -1,0 +1,11 @@
+# Room 52 (desert under the green rock overhang, picture 52): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+210 126 248 142 junk,belt @195,145
+140 140 205 178 rock
+0 60 95 130 rock
+95 45 320 150 overhang
+0 55 140 72 rim
+0 10 320 56 cloud
+0 70 320 200 desert
+# Arnoid's wreck under the pods (an actor named "view")
+actor view -1 junk,belt

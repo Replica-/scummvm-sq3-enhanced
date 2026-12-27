@@ -1,0 +1,9 @@
+# Room 18 (the Mallard's weapons screen, worked by the keyboard): each button presses its key.
+# left top right bottom key:X  (screen pixels, 320x200; any verb's click presses the key)
+35 53 87 67 key:h
+35 81 87 95 key:o
+233 53 285 67 key:f
+233 81 285 95 key:b
+139 145 179 160 key:space
+# the crosshair is ego: walk clicks go to the game as they are (it steers there), no planning
+plain

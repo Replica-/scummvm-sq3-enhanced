@@ -33,6 +33,7 @@
 #include "sci/graphics/cursor32.h"
 #include "sci/graphics/frameout.h"
 #endif
+#include "sci/graphics/hires.h"
 #include "sci/graphics/screen.h"
 #include "sci/graphics/verbbar.h"
 
@@ -252,6 +253,16 @@ SciEvent EventManager::getScummVMEvent() {
 		return input;
 	}
 
+	if (g_hiresSprites) // screen pixels -> the 4x ones the verb bar works in
+		ev.mouse = ev.mouse / (int)HiResSprites::kOut;
+
+	// F11: the next art set (original, painted, pixel art)
+	if (g_hiresSprites && ev.type == Common::EVENT_KEYDOWN && ev.kbd.keycode == Common::KEYCODE_F11) {
+		if (!ev.kbdRepeat)
+			g_hiresSprites->nextArtSet();
+		return noEvent;
+	}
+
 	// The hi-res verb bar takes the clicks meant for it (and turns verb clicks into typed sentences)
 	if (g_verbBar && g_verbBar->filterEvent(ev, input.mousePos))
 		return noEvent;
@@ -432,11 +443,24 @@ SciEvent EventManager::getScummVMEvent() {
 
 void EventManager::updateScreen() {
 	// Update the screen here, since it's called very often.
-	// Throttle the screen update rate to 60fps.
+	// Throttle the screen update rate to 60fps: frames are due every 1000/60 ms exactly (kept in
+	// thousandths of a ms, so it is 60 a second and not the 62.5 of a whole 16 ms step)
 	EngineState *s = g_sci->getEngineState();
-	if (g_system->getMillis() - s->_screenUpdateTime >= 1000 / 60) {
+	static uint64 nextFrameUs = 0;
+	static uint32 countFrom = 0, frames = 0;
+	const uint32 nowMs = g_system->getMillis();
+	const uint64 nowUs = (uint64)nowMs * 1000;
+	if (nowUs + 20000 < nextFrameUs || nowUs > nextFrameUs + 100000)
+		nextFrameUs = nowUs; // first frame, a restore, or a long stall: start the beat again from now
+	if (nowUs >= nextFrameUs) {
 		g_system->updateScreen();
-		s->_screenUpdateTime = g_system->getMillis();
+		nextFrameUs += 1000000 / 60 + (++frames % 3 == 0 ? 1 : 0); // 16666.67 us
+		s->_screenUpdateTime = nowMs;
+		if (nowMs - countFrom >= 1000) {
+			debug(2, "Screen: %u frames in %u ms", frames, nowMs - countFrom);
+			countFrom = nowMs;
+			frames = 0;
+		}
 		// Throttle the checking of shouldQuit() to 60fps as well, since
 		// Engine::shouldQuit() invokes 2 virtual functions
 		// (EventManager::shouldQuit() and EventManager::shouldReturnToLauncher()),

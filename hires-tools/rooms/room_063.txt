@@ -1,0 +1,6 @@
+# Room 63 (cracked rock with lava below, picture 63): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 20 air
+0 18 320 52 volcano
+85 75 180 140 lava
+0 58 320 200 rock

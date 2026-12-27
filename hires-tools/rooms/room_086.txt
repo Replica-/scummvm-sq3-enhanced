@@ -1,0 +1,6 @@
+# Room 86 (the ramp down into ScumSoft, picture 86): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+140 122 180 148 door
+129 127 138 138 button
+60 145 280 185 ramp
+25 55 295 185 wall

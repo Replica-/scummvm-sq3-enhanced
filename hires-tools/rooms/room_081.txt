@@ -1,0 +1,4 @@
+# Room 81 (close-up outside the ScumSoft complex, picture 81): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+240 98 290 128 door
+180 78 320 135 complex

@@ -1,0 +1,14 @@
+# Room 15 (the debris hollow under the chute, picture 15): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+# the small hole in the west wall holds the reactor that powers the lamps; Roger reaches it from the wall
+0 122 12 150 reactor,cord @15,138
+146 102 187 131 cowling
+65 59 172 100 wing
+22 72 62 112 heap
+50 124 140 156 heap
+185 160 230 185 heap
+207 54 232 92 cord
+# the ladder: the game only lets him climb from its foot (it says "no ladder near here" a few steps off)
+246 18 270 80 ladder @254,68
+25 95 300 180 floor
+0 10 320 200 wall

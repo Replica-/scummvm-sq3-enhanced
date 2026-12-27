@@ -76,7 +76,7 @@ public:
 	}
 	/**
 	 * What the open windows (besides the picture window) cover on screen: the window with its frame
-	 * and shadow. dims is relative to the window manager port (which starts below the status line).
+	 * and the frame's 1-pixel shadow. dims is relative to the window manager port (which starts below the status line).
 	 */
 	void openWindowRects(Common::Array<Common::Rect> &out) const {
 		for (PortList::const_iterator it = _windowList.begin(); it != _windowList.end(); ++it) {
@@ -85,8 +85,8 @@ public:
 			const Window *w = static_cast<const Window *>(*it);
 			Common::Rect r = w->dims;
 			r.translate(_wmgrPort->left, _wmgrPort->top);
-			r.right += 1; // the shadow
-			r.bottom += 1;
+			// dims already holds the frame's 1-pixel shadow (drawn at right-1, bottom-1): nothing past it,
+			// or a strip of low-res screen shows between the box and its soft hi-res shadow
 			out.push_back(r);
 		}
 	}

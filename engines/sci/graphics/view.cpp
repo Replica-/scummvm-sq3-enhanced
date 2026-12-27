@@ -824,7 +824,18 @@ void GfxView::draw(const Common::Rect &rect, const Common::Rect &clipRect, const
 	if (g_hiresSprites && !upscaledHires) {
 		Common::Rect screenRect(rect);
 		screenRect.translate(clipRectTranslated.left - clipRect.left, clipRectTranslated.top - clipRect.top);
-		hiresRecord = g_hiresSprites->beginCel(_resourceId, loopNo, celNo, screenRect, priority);
+		// the sides the port cut (clipRect short of rect there) stop the art too; the others leave room
+		// for art that spills past the cel
+		Common::Rect limit(-1000, -1000, 1000, 1000);
+		if (clipRect.left > rect.left)
+			limit.left = clipRectTranslated.left;
+		if (clipRect.top > rect.top)
+			limit.top = clipRectTranslated.top;
+		if (clipRect.right < rect.right)
+			limit.right = clipRectTranslated.right;
+		if (clipRect.bottom < rect.bottom)
+			limit.bottom = clipRectTranslated.bottom;
+		hiresRecord = g_hiresSprites->beginCel(_resourceId, loopNo, celNo, screenRect, priority, limit);
 		static uint16 lastMapping = 0;
 		if (_EGAmapping && EGAmappingNr != lastMapping) {
 			debug(1, "HiRes: view %d drawn with EGA palette %d", _resourceId, EGAmappingNr);

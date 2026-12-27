@@ -1,0 +1,6 @@
+# Room 64 (rock split by a chasm, picture 64): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 18 air
+0 15 320 52 volcano
+100 75 245 200 chasm
+0 58 320 200 rock

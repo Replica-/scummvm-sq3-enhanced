@@ -1,0 +1,12 @@
+# Room 7 (the giant droid head in the junk bay, picture 7): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+17 130 40 143 pyramid
+222 62 275 97 vent
+215 136 320 153 eye
+177 62 320 200 head,droid @175,182
+0 45 119 128 ship
+139 70 182 175 junk
+95 145 128 200 junk
+0 10 320 27 ceiling
+0 27 320 90 junk
+0 110 178 200 floor

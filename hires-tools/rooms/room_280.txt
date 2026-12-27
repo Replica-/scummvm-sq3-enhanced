@@ -1,0 +1,15 @@
+# Room 280 (Monolith Burger's menu board, worked by the keyboard): each line presses its key.
+# left top right bottom key:X  (screen pixels, 320x200; any verb's click presses the key)
+10 36 270 44 key:1
+10 44 270 52 key:2
+10 52 270 60 key:3
+10 60 270 68 key:4
+10 68 270 76 key:5
+10 76 270 100 key:6
+10 100 270 108 key:7
+10 108 270 116 key:8
+10 132 270 140 key:9
+10 140 270 148 key:a
+10 148 270 156 key:b
+10 156 270 164 key:c
+200 182 316 196 key:q

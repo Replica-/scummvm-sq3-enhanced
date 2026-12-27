@@ -1,0 +1,4 @@
+# Room 94 (beside the Mallard's hull, picture 94): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 45 205 200 ship
+0 10 320 70 sky

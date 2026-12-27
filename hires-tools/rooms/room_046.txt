@@ -1,0 +1,7 @@
+# Room 46 (Ortega desert, sand pit with a rock, picture 46): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+165 44 226 123 rock
+48 42 70 61 rock
+60 70 320 160 hole
+0 10 320 40 sky
+0 38 320 200 sand

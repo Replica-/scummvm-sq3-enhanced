@@ -1,0 +1,3 @@
+# Room 85 (the ScumSoft compound, by the entrance, picture 85): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 200 area

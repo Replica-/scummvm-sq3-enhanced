@@ -1,0 +1,7 @@
+# Room 48 (Ortega desert, rock arch, picture 48): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+180 82 235 118 hole
+84 58 260 170 rock
+20 74 150 88 mountain
+0 10 320 82 sky
+0 85 320 200 sand

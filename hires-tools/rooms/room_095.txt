@@ -1,0 +1,17 @@
+# Room 95 (the ScumSoft pit room, picture 95): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+50 82 58 93 control
+263 82 271 93 control
+106 142 131 160 control @158,197
+191 142 213 160 control @158,197
+137 50 183 85 door
+37 62 49 108 door
+271 62 283 108 door
+40 103 72 135 line
+250 103 278 135 line
+139 72 181 112 jello,guys,tube,jar @158,117
+104 100 216 150 pedestal
+110 150 205 200 pedestal
+35 140 285 200 pit
+32 10 286 42 window
+32 10 286 140 wall

@@ -1,0 +1,4 @@
+# Room 92 (ScumSoft offices, the copier side): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+87 163 107 184 photo,portrait,elmo @97,191
+22 138 50 163 copier,machine @33,166

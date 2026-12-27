@@ -1,0 +1,7 @@
+# Room 60 (rock slabs over the lava lake, picture 60): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+0 10 320 22 air
+0 20 320 52 volcano
+0 68 195 138 rock
+50 152 320 200 ledge
+0 52 320 200 lava

@@ -1,0 +1,9 @@
+# Room 42 (Ortega desert by a giant mog foot, picture 42): what a verb click names.
+# left top right bottom noun  (screen pixels, 320x200; the smallest box under the cursor wins; actors come first)
+231 97 256 122 sign
+66 140 82 170 sign
+272 77 302 112 entrance
+268 10 320 152 foot
+0 52 290 72 mountain
+0 10 320 62 sky
+0 70 320 200 sand

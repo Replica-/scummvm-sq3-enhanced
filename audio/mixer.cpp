@@ -348,6 +348,12 @@ int MixerImpl::mixCallback(byte *samples, uint len) {
 
 	Common::StackLock lock(_mutex);
 
+	// a recording drives the mixer on its own clock (mixExternal): the sound device gets silence
+	if (_externalClock && !_inExternal) {
+		memset(samples, 0, len);
+		return 0;
+	}
+
 	// Since the mixer callback has been called, the mixer must be ready...
 	_mixerReady = true;
 

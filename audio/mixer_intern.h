@@ -62,6 +62,7 @@ private:
 	};
 
 	Common::Mutex _mutex;
+	bool _externalClock = false, _inExternal = false;
 
 	const uint _sampleRate;
 	const bool _stereo;
@@ -163,6 +164,19 @@ public:
 	 * @return number of sample pairs processed (which can still be silence!)
 	 */
 	int mixCallback(byte *samples, uint len);
+
+	/**
+	 * Recording: from now on only mixExternal() advances the sound (the device plays silence), so a
+	 * recorder can take exactly as much audio as each video frame lasts.
+	 */
+	void setExternalClock(bool on) { Common::StackLock lock(_mutex); _externalClock = on; }
+	int mixExternal(byte *samples, uint len) {
+		Common::StackLock lock(_mutex);
+		_inExternal = true;
+		const int res = mixCallback(samples, len);
+		_inExternal = false;
+		return res;
+	}
 
 	/**
 	 * Set the internal 'is ready' flag of the mixer.
